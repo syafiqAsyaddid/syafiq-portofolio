@@ -16,49 +16,77 @@ const STRING_CONNECTIONS = [
     from: 'exp-1',
     to: 'edu-1',
     type: 'cross',
-    label: 'Academic HCI -> Full-Stack Production',
+    label: 'IPB Software Eng. -> Asrama Ekasari Web',
   },
   {
     id: 'conn-2',
     from: 'exp-1',
     to: 'exp-2',
     type: 'left-alley',
-    label: 'Studio Systems -> Lead Web Engineering',
+    label: 'IPB Rental UI/UX -> Ekasari PHP CMS',
   },
   {
     id: 'conn-3',
     from: 'edu-1',
     to: 'exp-2',
     type: 'cross',
-    label: 'Design Systems Study -> Studio UI/UX Role',
+    label: 'D4 TRPL Coursework -> Figma & GPS UI',
   },
   {
     id: 'conn-4',
-    from: 'edu-1',
-    to: 'edu-2',
-    type: 'right-alley',
-    label: 'University Core -> React & WCAG Certifications',
-  },
-  {
-    id: 'conn-5',
-    from: 'edu-2',
-    to: 'exp-2',
-    type: 'cross',
-    label: 'Verified WCAG Craft -> Production Interfaces',
-  },
-  {
-    id: 'conn-6',
     from: 'exp-2',
     to: 'exp-3',
     type: 'left-alley',
-    label: 'Freelance Launches -> Studio UI/UX Role',
+    label: 'Laravel GIS Freelance -> Inez Front-End',
+  },
+  {
+    id: 'conn-5',
+    from: 'edu-1',
+    to: 'exp-4',
+    type: 'cross',
+    label: 'BSI Inspirasi Awardee -> Kesmah BEM KM',
+  },
+  {
+    id: 'conn-6',
+    from: 'exp-3',
+    to: 'edu-3',
+    type: 'cross',
+    label: 'BNSP Certification -> Laravel Production',
   },
   {
     id: 'conn-7',
+    from: 'exp-4',
+    to: 'exp-5',
+    type: 'left-alley',
+    label: 'PATRIOT Mentorship -> Campus Leadership',
+  },
+  {
+    id: 'conn-8',
+    from: 'edu-1',
+    to: 'edu-2',
+    type: 'right-alley',
+    label: 'SMKS Telkom TKJ -> IPB University D4',
+  },
+  {
+    id: 'conn-9',
     from: 'edu-2',
-    to: 'exp-3',
+    to: 'edu-3',
+    type: 'right-alley',
+    label: 'High School -> BNSP & Dicoding Certs',
+  },
+  {
+    id: 'conn-10',
+    from: 'edu-2',
+    to: 'edu-4',
+    type: 'right-alley',
+    label: 'Bandung 2022 -> Taekwondo Provincial Medals',
+  },
+  {
+    id: 'conn-11',
+    from: 'edu-4',
+    to: 'exp-5',
     type: 'cross',
-    label: 'Foundational Certs -> First Client Websites',
+    label: 'Martial Arts Discipline -> PATRIOT Leadership',
   },
 ];
 
@@ -67,8 +95,12 @@ const CARD_CONFIG = {
   'exp-1': { pinSide: 'right', pinColor: '#FF4D38', tilt: '-rotate-1' },
   'exp-2': { pinSide: 'right', pinColor: '#1FD655', tilt: 'rotate-1' },
   'exp-3': { pinSide: 'right', pinColor: '#19B5FE', tilt: '-rotate-1' },
+  'exp-4': { pinSide: 'right', pinColor: '#FFD026', tilt: 'rotate-1' },
+  'exp-5': { pinSide: 'right', pinColor: '#FF85B3', tilt: '-rotate-1' },
   'edu-1': { pinSide: 'left', pinColor: '#FF85B3', tilt: 'rotate-1' },
   'edu-2': { pinSide: 'left', pinColor: '#FFD026', tilt: '-rotate-1' },
+  'edu-3': { pinSide: 'left', pinColor: '#19B5FE', tilt: 'rotate-1' },
+  'edu-4': { pinSide: 'left', pinColor: '#1FD655', tilt: '-rotate-1' },
 };
 
 // Point-to-quadratic-Bezier distance sample helper
@@ -567,22 +599,28 @@ export default function ExperienceSection({
                     )}
 
                     <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
-                      <a
-                        href={`#${item.relatedProjectId || 'projects'}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate?.('projects');
-                        }}
-                        className="brutalist-btn inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[9px] font-bold uppercase"
-                      >
-                        <IconVhsTape className="w-3.5 h-3.5" />
-                        <span>
-                          {item.relatedProjectLabel || 'Jump to Project'}
+                      {item.relatedProjectId ? (
+                        <a
+                          href={`#${item.relatedProjectId}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onNavigate?.('projects');
+                          }}
+                          className="brutalist-btn inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[9px] font-bold uppercase"
+                        >
+                          <IconVhsTape className="w-3.5 h-3.5" />
+                          <span>
+                            {item.relatedProjectLabel || 'Jump to Project'}
+                          </span>
+                        </a>
+                      ) : (
+                        <span className="font-mono-code text-[10px] font-bold text-[#111111]/80">
+                          PROVINCIAL &amp; REGIONAL RECORD
                         </span>
-                      </a>
+                      )}
 
                       <span className="font-script text-lg font-bold text-[#111111]">
-                        Verified Track ★
+                        Verified Record ★
                       </span>
                     </div>
                   </div>
@@ -621,9 +659,9 @@ export default function ExperienceSection({
               className="flex items-center gap-1.5"
             >
               {[
-                { id: 'all', label: 'All Pins (05)' },
-                { id: 'work', label: 'Work Only' },
-                { id: 'education', label: 'Education Only' },
+                { id: 'all', label: `All Pins (${String(allItems.length).padStart(2, '0')})` },
+                { id: 'work', label: 'Work & Org' },
+                { id: 'education', label: 'Edu & Awards' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -725,7 +763,7 @@ export default function ExperienceSection({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="inline-block px-4 sm:px-5 py-1.5 bg-[#1FD655] border-[3px] border-[#111111] rounded-full shadow-[4px_4px_0px_#111111] -rotate-1">
                       <h3 className="font-script text-xl sm:text-2xl xl:text-3xl font-bold text-[#111111]">
-                        Work & Web Experience
+                        Work &amp; Organization Experience
                       </h3>
                     </div>
                     <span className="px-2.5 py-1 bg-[#FFD026] border-2 border-[#111111] rounded font-pixel text-[10px] font-bold text-[#111111] shrink-0">
@@ -739,7 +777,7 @@ export default function ExperienceSection({
                 </div>
               )}
 
-              {/* RIGHT BOARD ZONE: Education & Certifications (Pins on inner LEFT edge) */}
+              {/* RIGHT BOARD ZONE: Education, Certifications & Awards (Pins on inner LEFT edge) */}
               {showEdu && (
                 <div
                   className={`min-w-0 space-y-7 ${
@@ -752,7 +790,7 @@ export default function ExperienceSection({
                     </span>
                     <div className="inline-block px-4 sm:px-5 py-1.5 bg-[#1FD655] border-[3px] border-[#111111] rounded-full shadow-[4px_4px_0px_#111111] rotate-1">
                       <h3 className="font-script text-xl sm:text-2xl xl:text-3xl font-bold text-[#111111]">
-                        Education & Certifications
+                        Education, Certs &amp; Awards
                       </h3>
                     </div>
                   </div>

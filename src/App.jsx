@@ -132,6 +132,7 @@ export default function App() {
       <RetroTaskbar
         activeSection={activeSection}
         isBooted={isBooted}
+        availability={portfolioData.profile.availability}
         onNavigate={handleNavigate}
         onOpenSpecsModal={() => setSpecsModalOpen(true)}
       />

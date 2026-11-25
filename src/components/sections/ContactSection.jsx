@@ -17,7 +17,7 @@ export default function ContactSection({
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    projectType: 'Web Application (React / Next.js)',
+    projectType: 'Web Developer Internship',
     message: '',
   });
   const [status, setStatus] = useState('idle'); // idle | loading | success | error
@@ -76,7 +76,7 @@ export default function ContactSection({
         setFormData({
           name: '',
           email: '',
-          projectType: 'Web Application (React / Next.js)',
+          projectType: 'Web Developer Internship',
           message: '',
         });
         return;
@@ -93,7 +93,7 @@ export default function ContactSection({
     setTimeout(() => {
       setStatus('success');
       setStatusMessage(
-        `Transmission formatted for ${profile.contact.email}. Click "Launch Email Client" below or set formEndpoint in portfolioData.js for direct webhook delivery.`
+        `Transmission formatted for ${profile.contact.email}. Click "Launch Email Client" below to open your email app directly.`
       );
     }, 450);
   };
@@ -144,11 +144,11 @@ export default function ContactSection({
                   id="contact-heading"
                   className="font-heading text-2xl sm:text-3xl font-extrabold text-[#111111] leading-tight"
                 >
-                  Have a website project in mind? Let&apos;s build it together.
+                  Looking for a Web Developer Intern or project collaborator?
                 </h2>
 
                 <p className="text-sm sm:text-base text-[#111111] font-medium leading-relaxed">
-                  Available for front-end engineering, full-stack web applications, and high-craft interactive landing pages. Copy my email directly or send a transmission through the form.
+                  Open to web development internships and project work using Laravel, PHP, React, Next.js, Leaflet.js maps, and Figma UI/UX. Copy my email, reach me on WhatsApp, or send a note here.
                 </p>
               </div>
 
@@ -205,12 +205,10 @@ export default function ContactSection({
                   </a>
 
                   <a
-                    href={profile.contact.instagram}
-                    target="_blank"
-                    rel="noreferrer"
+                    href={`mailto:${profile.contact.email}`}
                     className="brutalist-btn flex items-center justify-between px-3.5 py-2.5 min-h-[44px] bg-[#FF85B3] text-[#111111] border-2 border-[#111111] rounded-xl font-heading text-xs font-extrabold"
                   >
-                    <span>Instagram</span>
+                    <span>Direct Email</span>
                     <IconArrowUpRight className="w-3.5 h-3.5" />
                   </a>
                 </div>
@@ -274,20 +272,20 @@ export default function ContactSection({
                     onChange={handleChange}
                     className="w-full min-h-[44px] px-3.5 py-2.5 bg-[#F2E5C6] border-2 border-[#111111] rounded-lg font-sans text-sm font-bold text-[#111111]"
                   >
-                    <option value="Landing Page & Interactive Web">
-                      Landing Page & Interactive Web
+                    <option value="Web Developer Internship">
+                      Web Developer Internship
                     </option>
-                    <option value="Web Application (React / Next.js)">
-                      Web Application (React / Next.js)
+                    <option value="Web Application (Laravel / Next.js / React)">
+                      Web Application (Laravel / Next.js / React)
                     </option>
-                    <option value="E-Commerce Storefront">
-                      E-Commerce Storefront
+                    <option value="Interactive Map / GIS Platform">
+                      Interactive Map / GIS Platform
                     </option>
-                    <option value="Web UI/UX & Design System">
-                      Web UI/UX & Design System
+                    <option value="Company Profile & Booking Website">
+                      Company Profile &amp; Booking Website
                     </option>
-                    <option value="Full-Time / Contract Role">
-                      Full-Time / Contract Role
+                    <option value="UI/UX Design & Front-End Build">
+                      UI/UX Design &amp; Front-End Build
                     </option>
                   </select>
                 </div>
@@ -365,10 +363,10 @@ export default function ContactSection({
         <div className="bg-[#1B2028] text-[#FFFDF7] border-[3px] border-[#111111] rounded-2xl p-4 sm:p-6 shadow-[8px_8px_0px_#111111] flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="space-y-1 text-center sm:text-left">
             <div className="font-pixel text-xs text-[#FFD026]">
-              RETRO_OS PORTFOLIO // BUILT WITH REACT + TAILWIND + GSAP + LENIS
+              SYAFIQ FATHINAS SYADDID // BOGOR, INDONESIA
             </div>
             <p className="font-mono-code text-xs text-[#F2E5C6]">
-              All visual and copy decisions documented under Antislop R-31.
+              Web Developer Intern Candidate • IPB University D4 Software Engineering
             </p>
           </div>
 

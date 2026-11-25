@@ -396,7 +396,7 @@ export default function HeroDeskSection({
             <div className="w-10 h-44 bg-[#1FD655] border-[3px] border-[#111111] rounded-t shadow-[4px_4px_0px_#111111] flex flex-col justify-between p-1.5">
               <div className="w-full h-3 bg-[#FFD026] border border-[#111111]" />
               <span className="font-mono-code text-[9px] font-bold [writing-mode:vertical-rl] rotate-180 mx-auto">
-                GSAP MOTION
+                FULL-STACK
               </span>
             </div>
           </div>
@@ -477,6 +477,11 @@ export default function HeroDeskSection({
                     </div>
                   ) : (
                     <div className="space-y-3 max-w-md">
+                      {profile.fullName && (
+                        <p className="font-mono-code text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#F2E5C6]">
+                          {profile.fullName}
+                        </p>
+                      )}
                       <p className="font-heading text-xs sm:text-sm md:text-base font-bold text-[#FFD026] tracking-wide">
                         {profile.role}
                       </p>
@@ -486,7 +491,7 @@ export default function HeroDeskSection({
                           role="status"
                           className="px-3 py-1.5 bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded text-xs font-mono-code font-bold"
                         >
-                          Jumping to Developer ID Card. Add /public/cv.pdf anytime to enable direct PDF download.
+                          Jumping to Developer ID Card &amp; Profile.
                         </div>
                       )}
 
@@ -501,7 +506,7 @@ export default function HeroDeskSection({
                           className="brutalist-btn inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] bg-[#FFD026] text-[#111111] border-[2px] border-[#111111] rounded-lg font-pixel text-[11px] font-bold uppercase"
                         >
                           <IconVhsTape className="w-4 h-4" />
-                          <span>EXPLORE WEB PROJECTS</span>
+                          <span>VIEW WEB PROJECTS</span>
                         </a>
 
                         <a

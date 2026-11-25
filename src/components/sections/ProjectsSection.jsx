@@ -121,7 +121,6 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
 
   const [hoveredProject, setHoveredProject] = useState(null);
   const [tapeOffsets, setTapeOffsets] = useState(() => projects.map(() => 0));
-  const [copiedHex, setCopiedHex] = useState(null);
   const [viewModes, setViewModes] = useState(() =>
     projects.reduce((acc, p) => {
       acc[p.id] = 'desktop';
@@ -135,6 +134,7 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
     }, {})
   );
 
+  const totalCountLabel = String(projects.length).padStart(2, '0');
   const activeProject =
     projects.find((p) => p.id === activeProjectId) || projects[0];
   const activeIndex = projects.findIndex((p) => p.id === activeProject.id);
@@ -223,17 +223,6 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
   const handleStepTape = (direction) => {
     const nextIdx = (activeIndex + direction + projects.length) % projects.length;
     loadTapeIntoVcrDeck(projects[nextIdx].id, false);
-  };
-
-  const handleCopyHex = async (hex) => {
-    try {
-      await navigator.clipboard.writeText(hex);
-      setCopiedHex(hex);
-      setTimeout(() => setCopiedHex(null), 2000);
-    } catch {
-      setCopiedHex(hex);
-      setTimeout(() => setCopiedHex(null), 2000);
-    }
   };
 
   const renderFolderCaseStudy = (project, index, isAccordionMode = true) => {
@@ -373,9 +362,9 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
 
                   {/* Top-Right QR Code */}
                   <div className="flex items-center gap-3 self-start shrink-0 bg-[#FFFDF7] p-2 border-2 border-[#111111] rounded-xl shadow-[3px_3px_0px_#111111]">
-                    <ProjectQrCode value={project.liveUrl} />
+                    <ProjectQrCode value={project.liveUrl || project.repoUrl} />
                     <div className="text-[10px] font-mono-code font-bold leading-tight max-w-[82px]">
-                      SCAN FOR MOBILE URL
+                      {project.liveUrl ? 'SCAN FOR MOBILE URL' : 'SCAN FOR GITHUB'}
                     </div>
                   </div>
                 </div>
@@ -385,26 +374,35 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="brutalist-btn inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-[#FFD026] text-[#111111] border-[2.5px] border-[#111111] rounded-xl font-pixel text-xs font-bold uppercase"
-                  >
-                    <IconGlobe className="w-4 h-4" />
-                    <span>VISIT LIVE SITE</span>
-                    <IconArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="brutalist-btn inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-[#FFD026] text-[#111111] border-[2.5px] border-[#111111] rounded-xl font-pixel text-xs font-bold uppercase"
+                    >
+                      <IconGlobe className="w-4 h-4" />
+                      <span>VISIT LIVE SITE</span>
+                      <IconArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  )}
 
-                  <a
-                    href={project.repoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="brutalist-btn inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] bg-[#FFFDF7] text-[#111111] border-[2.5px] border-[#111111] rounded-xl font-pixel text-xs font-bold uppercase"
-                  >
-                    <IconCodeRepo className="w-4 h-4" />
-                    <span>GITHUB REPO</span>
-                  </a>
+                  {project.repoUrl && (
+                    <a
+                      href={project.repoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`brutalist-btn inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] border-[2.5px] border-[#111111] rounded-xl font-pixel text-xs font-bold uppercase ${
+                        project.liveUrl
+                          ? 'bg-[#FFFDF7] text-[#111111]'
+                          : 'bg-[#FFD026] text-[#111111]'
+                      }`}
+                    >
+                      <IconCodeRepo className="w-4 h-4" />
+                      <span>{project.liveUrl ? 'GITHUB REPO' : 'VIEW ON GITHUB'}</span>
+                      {!project.liveUrl && <IconArrowUpRight className="w-3.5 h-3.5" />}
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -415,79 +413,67 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
             className="border-t-[3px] border-dashed border-[#111111]/60 pt-2 flex items-center justify-between font-mono-code text-[10px] font-bold text-[#FFFDF7]"
             aria-hidden="true"
           >
-            <span>▲ FOLD_LINE_02 // DESIGN & TECHNICAL SPECIFICATIONS</span>
+            <span>▲ FOLD_LINE_02 // ROLE &amp; DELIVERABLE SPECIFICATIONS</span>
             <span>180° FLAT</span>
           </div>
 
-          {/* ROW 2: 3 Design & Technical Spec Cards */}
+          {/* ROW 2: 3 Role & Technical Deliverable Cards */}
           <CardWrapper
             {...rowProps}
             className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch origin-top"
           >
-            {/* Card 1: TYPOGRAPHY */}
+            {/* Card 1: ROLE & CONTEXT */}
             <div className="md:col-span-4 bg-[#F2E5C6] border-[3px] border-[#111111] rounded-2xl p-5 shadow-[6px_6px_0px_#111111] flex flex-col justify-between">
               <div>
                 <span className="inline-block px-3 py-1 bg-[#FFFDF7] border-2 border-[#111111] rounded-full font-pixel text-[10px] font-bold uppercase mb-4">
-                  TYPOGRAPHY
+                  ROLE &amp; CONTEXT
                 </span>
                 <div className="space-y-3">
                   <div className="border-b-2 border-[#111111]/20 pb-3">
-                    <div className="font-heading text-xl sm:text-2xl font-extrabold text-[#111111] leading-tight">
-                      {project.typography.headingFont}
+                    <div className="font-heading text-lg sm:text-xl font-extrabold text-[#111111] leading-tight">
+                      {project.roleContext?.role}
                     </div>
-                    <div className="font-mono-code text-xs text-[#111111]/75 mt-0.5">
-                      {project.typography.headingWeight} (Headlines)
+                    <div className="font-mono-code text-xs text-[#111111]/75 mt-1">
+                      Assigned Role
                     </div>
                   </div>
                   <div>
-                    <div className="font-sans text-lg font-bold text-[#111111]">
-                      {project.typography.bodyFont}
+                    <div className="font-sans text-base font-bold text-[#111111]">
+                      {project.roleContext?.organization}
                     </div>
-                    <div className="font-mono-code text-xs text-[#111111]/75">
-                      {project.typography.bodyRole}
+                    <div className="font-mono-code text-xs text-[#111111]/75 mt-0.5">
+                      {project.roleContext?.period}
                     </div>
                   </div>
                 </div>
               </div>
               <div className="mt-4 pt-2 border-t border-[#111111]/20 font-mono-code text-[11px] font-bold">
-                Aa Bb Cc Dd // 0123456789
+                VERIFIED CV RECORD // #{project.number}
               </div>
             </div>
 
-            {/* Card 2: COLOR PALETTE */}
+            {/* Card 2: KEY DELIVERABLES */}
             <div className="md:col-span-5 bg-[#F2E5C6] border-[3px] border-[#111111] rounded-2xl p-5 shadow-[6px_6px_0px_#111111] flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <span className="inline-block px-3 py-1 bg-[#FFFDF7] border-2 border-[#111111] rounded-full font-pixel text-[10px] font-bold uppercase">
-                  COLOR PALETTE
+                  KEY DELIVERABLES
                 </span>
                 <span className="font-mono-code text-[10px] font-bold text-[#111111]">
-                  CLICK SWATCH TO COPY HEX
+                  SCOPE SHIPPED
                 </span>
               </div>
 
-              <div className="grid grid-cols-4 gap-2 h-36">
-                {project.palette.map((swatch) => (
-                  <button
-                    key={swatch.hex}
-                    type="button"
-                    data-cursor="hex"
-                    data-cursor-label={`[ COPY ${swatch.hex} ]`}
-                    onClick={() => handleCopyHex(swatch.hex)}
-                    aria-label={`Copy color ${swatch.name} ${swatch.hex} to clipboard`}
-                    style={{ backgroundColor: swatch.hex }}
-                    className={`h-full border-2 border-[#111111] rounded-xl p-2 flex flex-col justify-between text-left transition-transform hover:-translate-y-1 shadow-[2px_2px_0px_#111111] ${
-                      swatch.textDark ? 'text-[#111111]' : 'text-[#FFFDF7]'
-                    }`}
+              <ul className="space-y-2 flex-1 flex flex-col justify-center">
+                {(project.deliverables || []).map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 bg-[#FFFDF7] border-2 border-[#111111] rounded-xl px-3 py-2.5 shadow-[2px_2px_0px_#111111] text-xs font-semibold text-[#111111] leading-snug"
                   >
-                    <span className="font-heading text-[10px] font-extrabold leading-tight">
-                      {swatch.name}
-                    </span>
-                    <span className="font-mono-code text-[10px] font-bold uppercase">
-                      {swatch.hex}
-                    </span>
-                  </button>
+                    <IconCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
 
             {/* Card 3: HIGHLIGHT & MASCOT */}
@@ -571,7 +557,7 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
                   <span className="w-3 h-3 rounded-full bg-[#FFD026] border border-[#111111]" />
                   <span className="w-3 h-3 rounded-full bg-[#1FD655] border border-[#111111]" />
                   <span className="ml-1 px-2.5 py-1 bg-[#FFFDF7] border-2 border-[#111111] rounded font-mono-code text-[11px] font-bold truncate max-w-[200px] sm:max-w-[280px]">
-                    {project.liveUrl}
+                    {project.liveUrl || project.previewUrlLabel}
                   </span>
                 </div>
 
@@ -653,7 +639,7 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
                             {currentView.toUpperCase()} VIEWPORT
                           </span>
                           <span className="font-mono-code text-[10px] font-bold">
-                            [REPLACE WITH SCREENSHOT IN public/]
+                            ARCHITECTURE OVERVIEW
                           </span>
                         </div>
                         <h4 className="font-heading text-lg sm:text-xl font-extrabold text-[#111111]">
@@ -689,16 +675,16 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
 
                       <div className="p-3 bg-[#F2E5C6] border-2 border-[#111111] rounded-lg flex items-center justify-between">
                         <span className="font-mono-code text-xs font-bold text-[#111111]">
-                          Interactive Live Prototype Ready
+                          Project Highlights &amp; Stack
                         </span>
                         <a
-                          href={project.liveUrl}
+                          href={project.liveUrl || project.repoUrl}
                           target="_blank"
                           rel="noreferrer"
                           data-cursor="mockup"
                           className="px-3 py-1 bg-[#FFD026] border border-[#111111] rounded font-pixel text-[10px] font-bold"
                         >
-                          OPEN URL ↗
+                          {project.liveUrl ? 'OPEN URL ↗' : 'VIEW GITHUB ↗'}
                         </a>
                       </div>
                     </div>
@@ -746,18 +732,6 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
       aria-labelledby="projects-vhs-heading"
       className="relative border-b-[4px] border-[#111111]"
     >
-      {/* Floating Copy HEX Notification Toast */}
-      {copiedHex && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed top-5 right-5 z-[90] flex items-center gap-2 px-4 py-2.5 bg-[#1FD655] text-[#111111] border-[3px] border-[#111111] rounded-xl shadow-[6px_6px_0px_#111111] font-pixel text-xs font-bold"
-        >
-          <IconCheck className="w-4 h-4" />
-          <span>HEX COPIED: {copiedHex}</span>
-        </div>
-      )}
-
       {/* =====================================================================
           SUB-SECTION 5A: THE VHS RACK (PROJECT SELECTOR)
       ===================================================================== */}
@@ -968,7 +942,7 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
                 </div>
                 <div className="text-[10px] text-[#F2E5C6]">
                   {showAllStacked
-                    ? 'MODE: ALL 05 FOLDERS STACKED'
+                    ? `MODE: ALL ${totalCountLabel} FOLDERS STACKED`
                     : 'MODE: SINGLE TAPE ACCORDION'}
                 </div>
               </div>
@@ -1063,7 +1037,7 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
                   aria-pressed={showAllStacked}
                   className="brutalist-btn px-3 py-2 min-h-[44px] bg-[#FF85B3] text-[#111111] border-2 border-[#111111] rounded-xl font-pixel text-[10px] font-bold uppercase"
                 >
-                  {showAllStacked ? 'DECK VIEW' : 'STACK ALL 05'}
+                  {showAllStacked ? 'DECK VIEW' : `STACK ALL ${totalCountLabel}`}
                 </button>
               </div>
             </div>

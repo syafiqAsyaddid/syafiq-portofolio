@@ -24,6 +24,7 @@ const NAV_ITEMS = [
 export default function RetroTaskbar({
   activeSection = 'desk',
   isBooted = true,
+  availability = 'OPEN FOR INTERNSHIP',
   onNavigate,
   onOpenSpecsModal,
 }) {
@@ -192,7 +193,7 @@ export default function RetroTaskbar({
                 className="w-2.5 h-2.5 rounded-full bg-[#1FD655] border border-[#111111]"
                 aria-hidden="true"
               />
-              <span>AVAILABLE FOR WORK</span>
+              <span>{availability}</span>
             </a>
 
             <div

@@ -149,18 +149,20 @@ export default function AboutSection({
                   {/* Social Links matching Ref 1 */}
                   <div className="grid grid-cols-1 gap-2">
                     <a
-                      href={profile.contact.instagram}
+                      href={profile.contact.whatsapp}
                       target="_blank"
                       rel="noreferrer"
                       className="flex items-center justify-between p-2 min-h-[44px] bg-[#F2E5C6] border-2 border-[#111111] rounded-lg font-bold text-[#111111] hover:bg-[#FFD026]"
                     >
-                      <span className="flex items-center gap-2">
-                        <span className="px-1.5 py-0.5 bg-[#FF85B3] border border-[#111111]">
-                          IG
+                      <span className="flex items-center gap-2 min-w-0">
+                        <span className="px-1.5 py-0.5 bg-[#FF85B3] border border-[#111111] shrink-0">
+                          WA
                         </span>
-                        <span>Instagram Profile</span>
+                        <span className="truncate">
+                          WhatsApp ({profile.contact.phoneDisplay})
+                        </span>
                       </span>
-                      <IconArrowUpRight className="w-3.5 h-3.5" />
+                      <IconArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                     </a>
 
                     <a
@@ -225,12 +227,12 @@ export default function AboutSection({
                   LOCATION: {profile.location}
                 </span>
                 <span className="px-2.5 py-1 bg-[#FFFDF7] border-2 border-[#111111] font-bold">
-                  EDIT PROFILE DATA IN: src/data/portfolioData.js
+                  {profile.certificationBadge}
                 </span>
               </div>
             </BrutalistCard>
 
-            {/* 3 Honest Metric Cards (R-17 / R-38 compliant) */}
+            {/* 3 Verified Stat Cards (R-17 / R-38 compliant) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {profile.stats.map((stat) => (
                 <BrutalistCard
@@ -243,7 +245,7 @@ export default function AboutSection({
                       style={{ backgroundColor: stat.accent }}
                       className="px-2 py-0.5 border-2 border-[#111111] font-pixel text-[10px] font-bold uppercase"
                     >
-                      METRIC SLOT
+                      {stat.badge || 'VERIFIED'}
                     </span>
                   </div>
                   <div className="font-heading text-xl sm:text-2xl font-extrabold text-[#111111] tracking-tight">
@@ -268,7 +270,7 @@ export default function AboutSection({
                     Experience
                   </span>
                 </div>
-                {experience.map((item) => (
+                {experience.slice(0, 3).map((item) => (
                   <div
                     key={item.id}
                     className="bg-[#F2E5C6] border-[3px] border-[#111111] rounded-xl overflow-hidden shadow-[4px_4px_0px_#111111]"
@@ -298,14 +300,14 @@ export default function AboutSection({
                 </a>
               </div>
 
-              {/* Column 2: Education & Personal Craft Pills */}
+              {/* Column 2: Education & Core Strengths Pills */}
               <div className="space-y-3">
                 <div className="px-4 py-1.5 bg-[#1FD655] border-[3px] border-[#111111] rounded-full shadow-[4px_4px_0px_#111111] text-center">
                   <span className="font-script text-2xl font-bold text-[#111111]">
                     Education
                   </span>
                 </div>
-                {education.slice(0, 1).map((edu) => (
+                {education.slice(0, 2).map((edu) => (
                   <div
                     key={edu.id}
                     className="bg-[#F2E5C6] border-[3px] border-[#111111] rounded-xl overflow-hidden shadow-[4px_4px_0px_#111111]"
@@ -326,7 +328,7 @@ export default function AboutSection({
 
                 <div className="px-4 py-1 bg-[#1FD655] border-[3px] border-[#111111] rounded-full shadow-[4px_4px_0px_#111111] text-center mt-4">
                   <span className="font-script text-xl font-bold text-[#111111]">
-                    Core Web Values
+                    Core Strengths
                   </span>
                 </div>
                 <div className="flex flex-col gap-1.5">
