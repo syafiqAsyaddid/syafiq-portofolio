@@ -108,7 +108,11 @@ const foldCreaseVariants = {
   },
 };
 
-export default function ProjectsSection({ projects, scrollVelocityRef }) {
+export default function ProjectsSection({
+  projects,
+  scrollVelocityRef,
+  requestedProject = null,
+}) {
   const vhsRackRef = useRef(null);
   const miniTvRef = useRef(null);
   const vcrBridgeRef = useRef(null);
@@ -224,6 +228,12 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
     const nextIdx = (activeIndex + direction + projects.length) % projects.length;
     loadTapeIntoVcrDeck(projects[nextIdx].id, false);
   };
+
+  useEffect(() => {
+    if (requestedProject?.id && projects.some((p) => p.id === requestedProject.id)) {
+      loadTapeIntoVcrDeck(requestedProject.id, false);
+    }
+  }, [requestedProject?.seq]);
 
   const renderFolderCaseStudy = (project, index, isAccordionMode = true) => {
     const currentView = viewModes[project.id] || 'desktop';
@@ -360,18 +370,47 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
                     </div>
                   </div>
 
-                  {/* Top-Right QR Code */}
-                  <div className="flex items-center gap-3 self-start shrink-0 bg-[#FFFDF7] p-2 border-2 border-[#111111] rounded-xl shadow-[3px_3px_0px_#111111]">
-                    <ProjectQrCode value={project.liveUrl || project.repoUrl} />
-                    <div className="text-[10px] font-mono-code font-bold leading-tight max-w-[82px]">
-                      {project.liveUrl ? 'SCAN FOR MOBILE URL' : 'SCAN FOR GITHUB'}
+                  {/* Top-Right QR Code or Private Build Stamp */}
+                  {project.liveUrl || project.repoUrl ? (
+                    <div className="flex items-center gap-3 self-start shrink-0 bg-[#FFFDF7] p-2 border-2 border-[#111111] rounded-xl shadow-[3px_3px_0px_#111111]">
+                      <ProjectQrCode value={project.liveUrl || project.repoUrl} />
+                      <div className="text-[10px] font-mono-code font-bold leading-tight max-w-[82px]">
+                        {project.liveUrl ? 'SCAN FOR MOBILE URL' : 'SCAN FOR GITHUB'}
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="self-start shrink-0 bg-[#FFFDF7] px-3 py-2.5 border-2 border-[#111111] rounded-xl shadow-[3px_3px_0px_#111111] text-center">
+                      <div className="font-pixel text-[9px] font-bold text-[#1246B5]">
+                        INTERNAL / PRIVATE BUILD
+                      </div>
+                      <div className="font-mono-code text-[10px] font-bold text-[#111111]/75 mt-0.5">
+                        VERIFIED CASE STUDY
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <p className="text-sm sm:text-base text-[#111111] leading-relaxed font-medium">
                   {project.challengeSolution}
                 </p>
+
+                {project.metrics && project.metrics.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                    {project.metrics.map((metric) => (
+                      <div
+                        key={metric.label}
+                        className="bg-[#FFFDF7] border-2 border-[#111111] rounded-xl px-3 py-2 shadow-[2px_2px_0px_#111111]"
+                      >
+                        <div className="font-heading text-sm sm:text-base font-extrabold text-[#111111] leading-tight">
+                          {metric.value}
+                        </div>
+                        <div className="font-mono-code text-[10px] font-bold text-[#111111]/75 mt-0.5">
+                          {metric.label}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   {project.liveUrl && (
@@ -673,19 +712,25 @@ export default function ProjectsSection({ projects, scrollVelocityRef }) {
                         ))}
                       </div>
 
-                      <div className="p-3 bg-[#F2E5C6] border-2 border-[#111111] rounded-lg flex items-center justify-between">
+                      <div className="p-3 bg-[#F2E5C6] border-2 border-[#111111] rounded-lg flex items-center justify-between gap-2">
                         <span className="font-mono-code text-xs font-bold text-[#111111]">
                           Project Highlights &amp; Stack
                         </span>
-                        <a
-                          href={project.liveUrl || project.repoUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          data-cursor="mockup"
-                          className="px-3 py-1 bg-[#FFD026] border border-[#111111] rounded font-pixel text-[10px] font-bold"
-                        >
-                          {project.liveUrl ? 'OPEN URL ↗' : 'VIEW GITHUB ↗'}
-                        </a>
+                        {project.liveUrl || project.repoUrl ? (
+                          <a
+                            href={project.liveUrl || project.repoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            data-cursor="mockup"
+                            className="px-3 py-1 bg-[#FFD026] border border-[#111111] rounded font-pixel text-[10px] font-bold"
+                          >
+                            {project.liveUrl ? 'OPEN URL ↗' : 'VIEW GITHUB ↗'}
+                          </a>
+                        ) : (
+                          <span className="px-3 py-1 bg-[#FFFDF7] border border-[#111111] rounded font-pixel text-[10px] font-bold">
+                            VERIFIED CASE STUDY
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>

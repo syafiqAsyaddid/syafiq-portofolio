@@ -148,7 +148,7 @@ export default function ContactSection({
                 </h2>
 
                 <p className="text-sm sm:text-base text-[#111111] font-medium leading-relaxed">
-                  Open to web development internships and project work using Laravel, PHP, React, Next.js, Leaflet.js maps, and Figma UI/UX. Copy my email, reach me on WhatsApp, or send a note here.
+                  Open to web development internships and full-stack collaborations using Laravel, PHP, React, Next.js, FastAPI, PostgreSQL/PostGIS, Leaflet.js, and SEO/analytics. Copy my email, reach me on WhatsApp, or send a note here.
                 </p>
               </div>
 
@@ -278,6 +278,9 @@ export default function ContactSection({
                     <option value="Web Application (Laravel / Next.js / React)">
                       Web Application (Laravel / Next.js / React)
                     </option>
+                    <option value="AI / ML Web Integration (FastAPI / React)">
+                      AI / ML Web Integration (FastAPI / React)
+                    </option>
                     <option value="Interactive Map / GIS Platform">
                       Interactive Map / GIS Platform
                     </option>
@@ -366,7 +369,7 @@ export default function ContactSection({
               SYAFIQ FATHINAS SYADDID // BOGOR, INDONESIA
             </div>
             <p className="font-mono-code text-xs text-[#F2E5C6]">
-              Web Developer Intern Candidate • IPB University D4 Software Engineering
+              Full-Stack Web Developer Intern Candidate • IPB University D4 Software Engineering
             </p>
           </div>
 

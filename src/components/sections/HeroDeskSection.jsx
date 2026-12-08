@@ -511,6 +511,8 @@ export default function HeroDeskSection({
 
                         <a
                           href={profile.cvUrl || '#about'}
+                          target={profile.cvUrl ? '_blank' : undefined}
+                          rel={profile.cvUrl ? 'noreferrer' : undefined}
                           onClick={(e) => {
                             if (!profile.cvUrl) {
                               e.preventDefault();
@@ -522,7 +524,7 @@ export default function HeroDeskSection({
                           className="brutalist-btn inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] bg-[#F2E5C6] text-[#111111] border-[2px] border-[#111111] rounded-lg font-pixel text-[11px] font-bold uppercase"
                         >
                           <IconDocument className="w-4 h-4" />
-                          <span>ABOUT / CV</span>
+                          <span>{profile.cvUrl ? 'VIEW CV (DOCS)' : 'ABOUT / CV'}</span>
                         </a>
                       </div>
                     </div>

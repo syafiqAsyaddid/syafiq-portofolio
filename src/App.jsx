@@ -19,6 +19,7 @@ export default function App() {
   const [isBooted, setIsBooted] = useState(false);
   const [activeSection, setActiveSection] = useState('desk');
   const [specsModalOpen, setSpecsModalOpen] = useState(false);
+  const [requestedProject, setRequestedProject] = useState(null);
 
   const lenisRef = useRef(null);
   const scrollVelocityRef = useRef(0);
@@ -123,6 +124,11 @@ export default function App() {
     }
   };
 
+  const handleInspectProject = (projectId) => {
+    setRequestedProject({ id: projectId, seq: Date.now() });
+    handleNavigate('projects');
+  };
+
   return (
     <div className="min-h-screen bg-[#2074D4] text-[#111111] relative">
       {/* Context-Aware Custom Retro Cursor */}
@@ -175,6 +181,7 @@ export default function App() {
           <ProjectsSection
             projects={portfolioData.projects}
             scrollVelocityRef={scrollVelocityRef}
+            requestedProject={requestedProject}
           />
 
           {/* Section 06: Experience & Education (Career Timeline) */}
@@ -182,6 +189,7 @@ export default function App() {
             experience={portfolioData.experience}
             education={portfolioData.education}
             onNavigate={handleNavigate}
+            onInspectProject={handleInspectProject}
           />
         </div>
       </main>

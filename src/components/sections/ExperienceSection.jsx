@@ -16,35 +16,35 @@ const STRING_CONNECTIONS = [
     from: 'exp-1',
     to: 'edu-1',
     type: 'cross',
-    label: 'IPB Software Eng. -> Asrama Ekasari Web',
+    label: "D'Cool SEO & Analytics -> IPB Software Eng.",
   },
   {
     id: 'conn-2',
     from: 'exp-1',
     to: 'exp-2',
     type: 'left-alley',
-    label: 'IPB Rental UI/UX -> Ekasari PHP CMS',
+    label: "D'Cool Live Web -> Ekasari 100/100 SEO",
   },
   {
     id: 'conn-3',
-    from: 'edu-1',
-    to: 'exp-2',
-    type: 'cross',
-    label: 'D4 TRPL Coursework -> Figma & GPS UI',
-  },
-  {
-    id: 'conn-4',
     from: 'exp-2',
     to: 'exp-3',
     type: 'left-alley',
-    label: 'Laravel GIS Freelance -> Inez Front-End',
+    label: 'PHP CMS Automation -> Laravel School GIS',
   },
   {
-    id: 'conn-5',
+    id: 'conn-4',
     from: 'edu-1',
     to: 'exp-4',
     type: 'cross',
-    label: 'BSI Inspirasi Awardee -> Kesmah BEM KM',
+    label: 'D4 TRPL Coursework -> Inez Figma & GPS UI',
+  },
+  {
+    id: 'conn-5',
+    from: 'exp-3',
+    to: 'exp-4',
+    type: 'left-alley',
+    label: 'Leaflet.js District Map -> Live GPS Fleet Map',
   },
   {
     id: 'conn-6',
@@ -55,36 +55,50 @@ const STRING_CONNECTIONS = [
   },
   {
     id: 'conn-7',
-    from: 'exp-4',
+    from: 'edu-1',
     to: 'exp-5',
-    type: 'left-alley',
-    label: 'PATRIOT Mentorship -> Campus Leadership',
+    type: 'cross',
+    label: 'BSI Inspirasi Awardee -> Kesmah BEM KM',
   },
   {
     id: 'conn-8',
+    from: 'exp-4',
+    to: 'exp-5',
+    type: 'left-alley',
+    label: 'Campus Builds -> Schoter Portal (500+ Visitors)',
+  },
+  {
+    id: 'conn-9',
+    from: 'exp-5',
+    to: 'exp-6',
+    type: 'left-alley',
+    label: 'BEM KM Welfare -> 11 Campus Committees',
+  },
+  {
+    id: 'conn-10',
     from: 'edu-1',
     to: 'edu-2',
     type: 'right-alley',
     label: 'SMKS Telkom TKJ -> IPB University D4',
   },
   {
-    id: 'conn-9',
+    id: 'conn-11',
     from: 'edu-2',
     to: 'edu-3',
     type: 'right-alley',
     label: 'High School -> BNSP & Dicoding Certs',
   },
   {
-    id: 'conn-10',
+    id: 'conn-12',
     from: 'edu-2',
     to: 'edu-4',
     type: 'right-alley',
     label: 'Bandung 2022 -> Taekwondo Provincial Medals',
   },
   {
-    id: 'conn-11',
+    id: 'conn-13',
     from: 'edu-4',
-    to: 'exp-5',
+    to: 'exp-6',
     type: 'cross',
     label: 'Martial Arts Discipline -> PATRIOT Leadership',
   },
@@ -97,6 +111,7 @@ const CARD_CONFIG = {
   'exp-3': { pinSide: 'right', pinColor: '#19B5FE', tilt: '-rotate-1' },
   'exp-4': { pinSide: 'right', pinColor: '#FFD026', tilt: 'rotate-1' },
   'exp-5': { pinSide: 'right', pinColor: '#FF85B3', tilt: '-rotate-1' },
+  'exp-6': { pinSide: 'right', pinColor: '#FF7A1A', tilt: 'rotate-1' },
   'edu-1': { pinSide: 'left', pinColor: '#FF85B3', tilt: 'rotate-1' },
   'edu-2': { pinSide: 'left', pinColor: '#FFD026', tilt: '-rotate-1' },
   'edu-3': { pinSide: 'left', pinColor: '#19B5FE', tilt: 'rotate-1' },
@@ -116,6 +131,7 @@ export default function ExperienceSection({
   experience = [],
   education = [],
   onNavigate,
+  onInspectProject,
 }) {
   const boardRef = useRef(null);
   const pinRefs = useRef({});
@@ -604,7 +620,11 @@ export default function ExperienceSection({
                           href={`#${item.relatedProjectId}`}
                           onClick={(e) => {
                             e.preventDefault();
-                            onNavigate?.('projects');
+                            if (onInspectProject) {
+                              onInspectProject(item.relatedProjectId);
+                            } else {
+                              onNavigate?.('projects');
+                            }
                           }}
                           className="brutalist-btn inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[9px] font-bold uppercase"
                         >

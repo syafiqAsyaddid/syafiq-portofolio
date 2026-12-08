@@ -194,6 +194,23 @@ export default function AboutSection({
                       </span>
                       <IconArrowUpRight className="w-3.5 h-3.5" />
                     </a>
+
+                    {profile.cvUrl && (
+                      <a
+                        href={profile.cvUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-center justify-between p-2 min-h-[44px] bg-[#F2E5C6] border-2 border-[#111111] rounded-lg font-bold text-[#111111] hover:bg-[#FFD026]"
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="px-1.5 py-0.5 bg-[#FFD026] border border-[#111111]">
+                            CV
+                          </span>
+                          <span>Latest CV (Google Docs)</span>
+                        </span>
+                        <IconArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                   </div>
                 </div>
               )}
