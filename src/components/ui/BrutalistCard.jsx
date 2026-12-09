@@ -3,7 +3,7 @@ import React, { useRef, useState } from 'react';
 export default function BrutalistCard({
   children,
   className = '',
-  bg = 'bg-[#F2E5C6]',
+  bg = 'bg-[#FFFFFF]',
   borderWidth = 'border-[3px]',
   maxOffset = 10,
   enableTilt = true,
@@ -12,7 +12,7 @@ export default function BrutalistCard({
 }) {
   const cardRef = useRef(null);
   const [style, setStyle] = useState({
-    boxShadow: '6px 6px 0px #111111',
+    boxShadow: '5px 5px 0px #111111',
     transform: 'perspective(900px) rotateX(0deg) rotateY(0deg)',
   });
 
@@ -20,6 +20,7 @@ export default function BrutalistCard({
     const el = cardRef.current;
     if (!el) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
 
     const rect = el.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
@@ -30,8 +31,8 @@ export default function BrutalistCard({
 
     const shadowX = Math.round(-dx * maxOffset);
     const shadowY = Math.round(-dy * maxOffset);
-    const tiltX = enableTilt ? (dy * -2.5).toFixed(2) : 0;
-    const tiltY = enableTilt ? (dx * 2.5).toFixed(2) : 0;
+    const tiltX = enableTilt ? (dy * -2.2).toFixed(2) : 0;
+    const tiltY = enableTilt ? (dx * 2.2).toFixed(2) : 0;
 
     setStyle({
       boxShadow: `${shadowX}px ${shadowY}px 0px #111111`,
@@ -41,7 +42,7 @@ export default function BrutalistCard({
 
   const handleMouseLeave = () => {
     setStyle({
-      boxShadow: '6px 6px 0px #111111',
+      boxShadow: '5px 5px 0px #111111',
       transform: 'perspective(900px) rotateX(0deg) rotateY(0deg)',
     });
   };

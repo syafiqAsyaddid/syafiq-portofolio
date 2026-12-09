@@ -1,124 +1,52 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
 import {
   IconTimeline,
   IconVhsTape,
   IconCheck,
-  IconDocument,
+  IconMagnifier,
   IconReboot,
 } from '../ui/RetroIcons';
+import { HandwrittenText } from '../ui/KineticText';
+import { soundEngine } from '../../utils/soundEngine';
+import { useInViewport } from '../../hooks/useInViewport';
 
-// All connections span the open Center Alley between Left Column (right-edge pins)
-// and Right Column (left-edge pins), so NO string ever crosses over card text.
 const STRING_CONNECTIONS = [
-  {
-    id: 'conn-1',
-    from: 'exp-1',
-    to: 'edu-1',
-    type: 'cross',
-    label: "D'Cool SEO & Analytics -> IPB Software Eng.",
-  },
-  {
-    id: 'conn-2',
-    from: 'exp-1',
-    to: 'exp-2',
-    type: 'left-alley',
-    label: "D'Cool Live Web -> Ekasari 100/100 SEO",
-  },
-  {
-    id: 'conn-3',
-    from: 'exp-2',
-    to: 'exp-3',
-    type: 'left-alley',
-    label: 'PHP CMS Automation -> Laravel School GIS',
-  },
-  {
-    id: 'conn-4',
-    from: 'edu-1',
-    to: 'exp-4',
-    type: 'cross',
-    label: 'D4 TRPL Coursework -> Inez Figma & GPS UI',
-  },
-  {
-    id: 'conn-5',
-    from: 'exp-3',
-    to: 'exp-4',
-    type: 'left-alley',
-    label: 'Leaflet.js District Map -> Live GPS Fleet Map',
-  },
-  {
-    id: 'conn-6',
-    from: 'exp-3',
-    to: 'edu-3',
-    type: 'cross',
-    label: 'BNSP Certification -> Laravel Production',
-  },
-  {
-    id: 'conn-7',
-    from: 'edu-1',
-    to: 'exp-5',
-    type: 'cross',
-    label: 'BSI Inspirasi Awardee -> Kesmah BEM KM',
-  },
-  {
-    id: 'conn-8',
-    from: 'exp-4',
-    to: 'exp-5',
-    type: 'left-alley',
-    label: 'Campus Builds -> Schoter Portal (500+ Visitors)',
-  },
-  {
-    id: 'conn-9',
-    from: 'exp-5',
-    to: 'exp-6',
-    type: 'left-alley',
-    label: 'BEM KM Welfare -> 11 Campus Committees',
-  },
-  {
-    id: 'conn-10',
-    from: 'edu-1',
-    to: 'edu-2',
-    type: 'right-alley',
-    label: 'SMKS Telkom TKJ -> IPB University D4',
-  },
-  {
-    id: 'conn-11',
-    from: 'edu-2',
-    to: 'edu-3',
-    type: 'right-alley',
-    label: 'High School -> BNSP & Dicoding Certs',
-  },
-  {
-    id: 'conn-12',
-    from: 'edu-2',
-    to: 'edu-4',
-    type: 'right-alley',
-    label: 'Bandung 2022 -> Taekwondo Provincial Medals',
-  },
-  {
-    id: 'conn-13',
-    from: 'edu-4',
-    to: 'exp-6',
-    type: 'cross',
-    label: 'Martial Arts Discipline -> PATRIOT Leadership',
-  },
+  { id: 'conn-1', from: 'exp-1', to: 'edu-1', label: "D'Cool SEO & Analytics to IPB Software Eng." },
+  { id: 'conn-2', from: 'exp-1', to: 'exp-2', label: "D'Cool Live Web to Ekasari 100/100 SEO" },
+  { id: 'conn-3', from: 'exp-2', to: 'exp-3', label: 'PHP CMS Automation to Laravel School GIS' },
+  { id: 'conn-4', from: 'edu-1', to: 'exp-4', label: 'D4 TRPL Coursework to Inez Figma & GPS UI' },
+  { id: 'conn-5', from: 'exp-3', to: 'exp-4', label: 'Leaflet.js District Map to Live GPS Fleet Map' },
+  { id: 'conn-6', from: 'exp-3', to: 'edu-3', label: 'BNSP Certification to Laravel Production' },
+  { id: 'conn-7', from: 'edu-1', to: 'exp-5', label: 'BSI Inspirasi Awardee to Kesmah BEM KM' },
+  { id: 'conn-8', from: 'exp-4', to: 'exp-5', label: 'Campus Builds to Schoter Portal (500+ Visitors)' },
+  { id: 'conn-9', from: 'exp-5', to: 'exp-6', label: 'BEM KM Welfare to 11 Campus Committees' },
+  { id: 'conn-10', from: 'edu-1', to: 'edu-2', label: 'SMKS Telkom TKJ to IPB University D4' },
+  { id: 'conn-11', from: 'edu-2', to: 'edu-3', label: 'High School to BNSP & Dicoding Certs' },
+  { id: 'conn-12', from: 'edu-2', to: 'edu-4', label: 'Bandung 2022 to Taekwondo Provincial Medals' },
+  { id: 'conn-13', from: 'edu-4', to: 'exp-6', label: 'Martial Arts Discipline to PATRIOT Leadership' },
 ];
 
-// Left column pins sit on the inner RIGHT corner; Right column pins sit on the inner LEFT corner.
-const CARD_CONFIG = {
-  'exp-1': { pinSide: 'right', pinColor: '#FF4D38', tilt: '-rotate-1' },
-  'exp-2': { pinSide: 'right', pinColor: '#1FD655', tilt: 'rotate-1' },
-  'exp-3': { pinSide: 'right', pinColor: '#19B5FE', tilt: '-rotate-1' },
-  'exp-4': { pinSide: 'right', pinColor: '#FFD026', tilt: 'rotate-1' },
-  'exp-5': { pinSide: 'right', pinColor: '#FF85B3', tilt: '-rotate-1' },
-  'exp-6': { pinSide: 'right', pinColor: '#FF7A1A', tilt: 'rotate-1' },
-  'edu-1': { pinSide: 'left', pinColor: '#FF85B3', tilt: 'rotate-1' },
-  'edu-2': { pinSide: 'left', pinColor: '#FFD026', tilt: '-rotate-1' },
-  'edu-3': { pinSide: 'left', pinColor: '#19B5FE', tilt: 'rotate-1' },
-  'edu-4': { pinSide: 'left', pinColor: '#1FD655', tilt: '-rotate-1' },
+// Spatial placement order across the 4-column desktop corkboard so all 10 cards read clearly from afar
+const BOARD_LAYOUT_META = {
+  'exp-1': { pinColor: '#FF4D38', tilt: 'lg:-rotate-2', offset: 'lg:mt-0' },
+  'exp-2': { pinColor: '#1FD655', tilt: 'lg:rotate-1', offset: 'lg:mt-4' },
+  'edu-1': { pinColor: '#FF85B3', tilt: 'lg:-rotate-1', offset: 'lg:mt-1' },
+  'edu-3': { pinColor: '#19B5FE', tilt: 'lg:rotate-2', offset: 'lg:mt-5' },
+  'exp-3': { pinColor: '#19B5FE', tilt: 'lg:rotate-2', offset: 'lg:mt-2' },
+  'exp-4': { pinColor: '#FFD026', tilt: 'lg:-rotate-2', offset: 'lg:mt-0' },
+  'exp-5': { pinColor: '#FF85B3', tilt: 'lg:rotate-1', offset: 'lg:mt-3' },
+  'edu-2': { pinColor: '#FFD026', tilt: 'lg:-rotate-1', offset: 'lg:mt-1' },
+  'exp-6': { pinColor: '#FF7A1A', tilt: 'lg:-rotate-2', offset: 'lg:mt-1' },
+  'edu-4': { pinColor: '#1FD655', tilt: 'lg:rotate-2', offset: 'lg:mt-2' },
 };
 
-// Point-to-quadratic-Bezier distance sample helper
+const CLUE_STICKY_NOTES = [
+  { id: 'clue-1', text: '100/100 SEO!', bg: '#FFD026', posClass: 'hidden xl:block bottom-5 right-[26%] -rotate-3' },
+  { id: 'clue-2', text: '40 DISTRICTS', bg: '#1FD655', posClass: 'hidden xl:block bottom-6 right-[5%] rotate-4' },
+  { id: 'clue-3', text: 'GPA 3.16 / 4.00', bg: '#FF85B3', posClass: 'hidden xl:block bottom-20 right-[14%] -rotate-2' },
+];
+
 function sampleBezierPoint(x0, y0, cx, cy, x1, y1, t) {
   const mt = 1 - t;
   return {
@@ -132,23 +60,31 @@ export default function ExperienceSection({
   education = [],
   onNavigate,
   onInspectProject,
+  onUnlockSecret,
+  ambientMotionPaused = false,
 }) {
+  const sectionRef = useRef(null);
   const boardRef = useRef(null);
+  const boardZoomLayerRef = useRef(null);
+  const loupeRef = useRef(null);
+  const lampRef = useRef(null);
+  const travelerBeadRef = useRef(null);
+  const isInView = useInViewport(sectionRef, 0.06);
+  const cardRefs = useRef({});
   const pinRefs = useRef({});
 
-  // Direct DOM refs for 60fps zero-lag SVG updates during card expand/collapse & cursor plucking
   const shadowPathRefs = useRef({});
   const mainPathRefs = useRef({});
   const knotCircleRefs = useRef({});
   const pinGroupRefs = useRef({});
 
-  // Elastic spring state per string connection
   const stringPhysicsRef = useRef(
     STRING_CONNECTIONS.reduce((acc, conn) => {
       acc[conn.id] = { ox: 0, oy: 0, vx: 0, vy: 0, touched: 0 };
       return acc;
     }, {})
   );
+
   const mouseTrackerRef = useRef({
     x: -9999,
     y: -9999,
@@ -157,68 +93,147 @@ export default function ExperienceSection({
     active: false,
   });
 
-  const allItems = [
-    ...experience.map((item) => ({
-      ...item,
-      category: 'work',
-      ...(CARD_CONFIG[item.id] || {
-        pinSide: 'right',
-        pinColor: '#FF4D38',
-        tilt: '-rotate-1',
-      }),
-    })),
-    ...education.map((item) => ({
-      ...item,
-      category: 'education',
-      ...(CARD_CONFIG[item.id] || {
-        pinSide: 'left',
-        pinColor: '#19B5FE',
-        tilt: 'rotate-1',
-      }),
-    })),
-  ];
+  const allItems = useMemo(() => {
+    const mapById = {};
+    experience.forEach((item) => {
+      mapById[item.id] = {
+        ...item,
+        category: 'work',
+        ...(BOARD_LAYOUT_META[item.id] || { pinColor: '#FF4D38', tilt: 'lg:-rotate-1', offset: '' }),
+      };
+    });
+    education.forEach((item) => {
+      mapById[item.id] = {
+        ...item,
+        category: 'education',
+        ...(BOARD_LAYOUT_META[item.id] || { pinColor: '#19B5FE', tilt: 'lg:rotate-1', offset: '' }),
+      };
+    });
+
+    const orderedIds = ['exp-1', 'exp-2', 'edu-1', 'edu-3', 'exp-3', 'exp-4', 'exp-5', 'edu-2', 'exp-6', 'edu-4'];
+    return orderedIds.map((id) => mapById[id]).filter(Boolean);
+  }, [experience, education]);
 
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'work' | 'education'
-  const [selectedId, setSelectedId] = useState('exp-1');
   const [hoveredId, setHoveredId] = useState(null);
+  const [zoomedId, setZoomedId] = useState(null);
+  const [boardHoverActive, setBoardHoverActive] = useState(false);
   const [pluckedConnLabel, setPluckedConnLabel] = useState('');
-  const [openNotes, setOpenNotes] = useState(() => ({
-    'exp-1': true,
-    'edu-1': true,
-  }));
 
-  const focusId = hoveredId || selectedId;
+  const focusId = zoomedId || hoveredId || 'exp-1';
   const focusIdRef = useRef(focusId);
   focusIdRef.current = focusId;
-  const activeFilterRef = useRef(activeFilter);
-  activeFilterRef.current = activeFilter;
+  const zoomedIdRef = useRef(zoomedId);
+  zoomedIdRef.current = zoomedId;
+  const isInViewRef = useRef(isInView);
+  isInViewRef.current = isInView;
+  const pausedRef = useRef(ambientMotionPaused);
+  pausedRef.current = ambientMotionPaused;
 
-  // Continuous 60fps loop: tracks pin positions smoothly during card expand/minimize
-  // AND applies interactive elastic string physics when the cursor touches any string.
+  const visibleItems = allItems.filter((item) =>
+    activeFilter === 'all' ? true : item.category === activeFilter
+  );
+
+  const zoomedItem = allItems.find((item) => item.id === zoomedId) || null;
+
+  // Escape key closes magnifying glass focus
   useEffect(() => {
-    let rafId;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && zoomedIdRef.current) {
+        soundEngine.playLoupeFocus(false);
+        setZoomedId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // GSAP Camera Pan & Zoom toward the clicked evidence card inside the corkboard
+  useEffect(() => {
+    const zoomLayer = boardZoomLayerRef.current;
+    const boardEl = boardRef.current;
+    if (!zoomLayer || !boardEl) return;
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const updateFrame = () => {
-      const boardEl = boardRef.current;
-      if (boardEl) {
-        const boardRect = boardEl.getBoundingClientRect();
-        const isDesktopTwoCol =
-          window.innerWidth >= 1024 && activeFilterRef.current === 'all';
+    if (!zoomedId) {
+      gsap.to(zoomLayer, {
+        scale: 1,
+        x: 0,
+        y: 0,
+        duration: prefersReduced ? 0.01 : 0.48,
+        ease: 'power3.out',
+      });
+      return;
+    }
+
+    const cardEl = cardRefs.current[zoomedId];
+    if (!cardEl) return;
+
+    const boardRect = boardEl.getBoundingClientRect();
+    const cardRect = cardEl.getBoundingClientRect();
+    const currentScale = gsap.getProperty(zoomLayer, 'scale') || 1;
+    const currentX = gsap.getProperty(zoomLayer, 'x') || 0;
+    const currentY = gsap.getProperty(zoomLayer, 'y') || 0;
+
+    // Normalize card center back to unzoomed board coordinates
+    const boardCenterX = boardRect.left + boardRect.width / 2;
+    const boardCenterY = boardRect.top + boardRect.height / 2;
+    const cardCenterX = cardRect.left + cardRect.width / 2;
+    const cardCenterY = cardRect.top + cardRect.height / 2;
+
+    const rawOffsetX = (cardCenterX - boardCenterX - currentX) / currentScale;
+    const rawOffsetY = (cardCenterY - boardCenterY - currentY) / currentScale;
+
+    const targetScale = window.innerWidth < 640 ? 1.35 : 1.78;
+    const targetX = Math.max(-boardRect.width * 0.42, Math.min(boardRect.width * 0.42, -rawOffsetX * targetScale));
+    const targetY = Math.max(-boardRect.height * 0.42, Math.min(boardRect.height * 0.42, -rawOffsetY * targetScale));
+
+    gsap.to(zoomLayer, {
+      scale: targetScale,
+      x: targetX,
+      y: targetY,
+      duration: prefersReduced ? 0.01 : 0.55,
+      ease: 'expo.out',
+    });
+  }, [zoomedId]);
+
+  // 60fps Elastic Red Cord Physics + Push-Pin Overlay Tracking
+  useEffect(() => {
+    let rafId;
+    let ambientTime = 0;
+    let lastTime = performance.now();
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const updateFrame = (now) => {
+      const dt = Math.min(0.05, ((now || performance.now()) - lastTime) / 1000);
+      lastTime = now || performance.now();
+      const ambientActive = !prefersReduced && !pausedRef.current && isInViewRef.current;
+
+      if (ambientActive) {
+        ambientTime += dt;
+        if (lampRef.current) {
+          const swing = Math.sin(ambientTime * 1.45) * 4.5;
+          lampRef.current.style.transform = `translateX(-50%) rotate(${swing.toFixed(2)}deg)`;
+        }
+      }
+
+      const zoomLayer = boardZoomLayerRef.current;
+      if (zoomLayer && isInViewRef.current) {
+        const layerRect = zoomLayer.getBoundingClientRect();
+        const scale = Math.max(0.5, layerRect.width / Math.max(1, zoomLayer.offsetWidth));
         const coords = {};
 
-        // 1. Read live pin coordinates every frame
         Object.entries(pinRefs.current).forEach(([id, pinEl]) => {
           if (!pinEl) return;
           const r = pinEl.getBoundingClientRect();
           if (r.width === 0 && r.height === 0) return;
           coords[id] = {
-            x: r.left - boardRect.left + r.width / 2,
-            y: r.top - boardRect.top + r.height / 2,
+            x: (r.left - layerRect.left + r.width / 2) / scale,
+            y: (r.top - layerRect.top + r.height / 2) / scale,
           };
         });
 
-        // 2. Update 3D Push-Pin SVG caps at exact pin coordinates
         Object.entries(pinGroupRefs.current).forEach(([id, groupEl]) => {
           if (!groupEl) return;
           const c = coords[id];
@@ -230,7 +245,6 @@ export default function ExperienceSection({
           groupEl.setAttribute('transform', `translate(${c.x.toFixed(1)}, ${c.y.toFixed(1)})`);
         });
 
-        // 3. Update every string path + cursor touch interaction physics
         const mouse = mouseTrackerRef.current;
         const currentFocus = focusIdRef.current;
 
@@ -251,28 +265,14 @@ export default function ExperienceSection({
           shadowEl.style.display = 'block';
           mainEl.style.display = 'block';
 
-          // Compute base control point strictly inside the open Center Alley / side margin
-          let baseCx = (start.x + end.x) / 2;
-          let baseCy = (start.y + end.y) / 2 + 26;
-
-          if (conn.type === 'left-alley') {
-            baseCx = Math.max(start.x, end.x) + (isDesktopTwoCol ? 28 : 16);
-            baseCy = (start.y + end.y) / 2;
-          } else if (conn.type === 'right-alley') {
-            baseCx = isDesktopTwoCol
-              ? Math.min(start.x, end.x) - 28
-              : Math.max(start.x, end.x) + 16;
-            baseCy = (start.y + end.y) / 2;
-          } else {
-            // Cross-alley catenary sag in the center gap between columns
-            baseCx = (start.x + end.x) / 2;
-            baseCy = (start.y + end.y) / 2 + 28;
-          }
+          const dist = Math.hypot(end.x - start.x, end.y - start.y);
+          const sag = Math.min(48, Math.max(18, dist * 0.14));
+          const baseCx = (start.x + end.x) / 2;
+          const baseCy = (start.y + end.y) / 2 + sag;
 
           const phys = stringPhysicsRef.current[conn.id];
 
-          // Check if the cursor is touching/brushing across this string
-          if (!prefersReduced && mouse.active) {
+          if (!prefersReduced && mouse.active && !zoomedIdRef.current) {
             let minDist = 9999;
             for (let s = 1; s <= 7; s++) {
               const t = s / 8;
@@ -289,33 +289,18 @@ export default function ExperienceSection({
               if (d < minDist) minDist = d;
             }
 
-            const touchRadius = 46;
+            const touchRadius = 40;
             if (minDist < touchRadius) {
               const influence = (1 - minDist / touchRadius) * 0.85;
-              // Push the string in the direction the cursor is moving
               phys.vx += mouse.vx * influence * 0.55;
               phys.vy += mouse.vy * influence * 0.55;
-
-              // Also nudge slightly away from cursor center if cursor is moving slowly
-              const midPt = sampleBezierPoint(
-                start.x,
-                start.y,
-                baseCx,
-                baseCy,
-                end.x,
-                end.y,
-                0.5
-              );
-              const pushX = midPt.x - mouse.x;
-              const pushY = midPt.y - mouse.y;
-              const pushLen = Math.max(1, Math.hypot(pushX, pushY));
-              phys.vx += (pushX / pushLen) * influence * 2.2;
-              phys.vy += (pushY / pushLen) * influence * 2.2;
               phys.touched = 18;
+              setPluckedConnLabel(conn.label);
+              soundEngine.playStringPluck(Math.max(0.7, Math.min(1.45, 280 / Math.max(120, dist))));
+              onUnlockSecret?.('cord_pluck');
             }
           }
 
-          // Elastic spring-damper integration (Hooke's law)
           if (!prefersReduced) {
             const stiffness = 0.16;
             const damping = 0.83;
@@ -323,8 +308,8 @@ export default function ExperienceSection({
             const ay = -stiffness * phys.oy;
             phys.vx = (phys.vx + ax) * damping;
             phys.vy = (phys.vy + ay) * damping;
-            phys.ox = Math.max(-85, Math.min(85, phys.ox + phys.vx));
-            phys.oy = Math.max(-85, Math.min(85, phys.oy + phys.vy));
+            phys.ox = Math.max(-80, Math.min(80, phys.ox + phys.vx));
+            phys.oy = Math.max(-80, Math.min(80, phys.oy + phys.vy));
             if (phys.touched > 0) phys.touched -= 1;
           } else {
             phys.ox = 0;
@@ -343,21 +328,13 @@ export default function ExperienceSection({
             conn.to === currentFocus ||
             phys.touched > 0;
 
-          shadowEl.setAttribute('stroke-width', isHighlighted ? '7.5' : '5.5');
+          shadowEl.setAttribute('stroke-width', isHighlighted ? '6.5' : '4.8');
           mainEl.setAttribute('stroke', isHighlighted ? '#FFD026' : '#FF4D38');
-          mainEl.setAttribute('stroke-width', isHighlighted ? '4.2' : '3');
+          mainEl.setAttribute('stroke-width', isHighlighted ? '3.8' : '2.6');
 
           if (knotEl) {
             if (isHighlighted) {
-              const midCurve = sampleBezierPoint(
-                start.x,
-                start.y,
-                finalCx,
-                finalCy,
-                end.x,
-                end.y,
-                0.5
-              );
+              const midCurve = sampleBezierPoint(start.x, start.y, finalCx, finalCy, end.x, end.y, 0.5);
               knotEl.style.display = 'block';
               knotEl.setAttribute('cx', midCurve.x.toFixed(1));
               knotEl.setAttribute('cy', midCurve.y.toFixed(1));
@@ -367,9 +344,43 @@ export default function ExperienceSection({
           }
         });
 
-        // Decay mouse velocity slightly each frame
         mouse.vx *= 0.6;
         mouse.vy *= 0.6;
+
+        // Autonomous Signal Clue Traveler sliding along red investigation cords
+        if (travelerBeadRef.current) {
+          if (ambientActive && !zoomedIdRef.current) {
+            const totalCycle = STRING_CONNECTIONS.length;
+            const rawPos = (ambientTime * 0.42) % totalCycle;
+            const connIdx = Math.floor(rawPos);
+            const t = rawPos - connIdx;
+            const conn = STRING_CONNECTIONS[connIdx];
+            const start = conn ? coords[conn.from] : null;
+            const end = conn ? coords[conn.to] : null;
+
+            if (start && end) {
+              const dist = Math.hypot(end.x - start.x, end.y - start.y);
+              const sag = Math.min(48, Math.max(18, dist * 0.14));
+              const phys = stringPhysicsRef.current[conn.id];
+              const pt = sampleBezierPoint(
+                start.x,
+                start.y,
+                (start.x + end.x) / 2 + phys.ox,
+                (start.y + end.y) / 2 + sag + phys.oy,
+                end.x,
+                end.y,
+                t
+              );
+              travelerBeadRef.current.style.display = 'block';
+              travelerBeadRef.current.setAttribute('cx', pt.x.toFixed(1));
+              travelerBeadRef.current.setAttribute('cy', pt.y.toFixed(1));
+            } else {
+              travelerBeadRef.current.style.display = 'none';
+            }
+          } else {
+            travelerBeadRef.current.style.display = 'none';
+          }
+        }
       }
 
       rafId = requestAnimationFrame(updateFrame);
@@ -377,6 +388,17 @@ export default function ExperienceSection({
 
     rafId = requestAnimationFrame(updateFrame);
     return () => cancelAnimationFrame(rafId);
+  }, [onUnlockSecret]);
+
+  // 60fps Detective Magnifying Glass Loupe Follower
+  const loupePosSetters = useRef({ xTo: null, yTo: null });
+  useEffect(() => {
+    if (!loupeRef.current) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    loupePosSetters.current = {
+      xTo: gsap.quickTo(loupeRef.current, 'x', { duration: 0.1, ease: 'power3.out' }),
+      yTo: gsap.quickTo(loupeRef.current, 'y', { duration: 0.1, ease: 'power3.out' }),
+    };
   }, []);
 
   const handleBoardMouseMove = (e) => {
@@ -385,8 +407,8 @@ export default function ExperienceSection({
     const rect = boardEl.getBoundingClientRect();
     const nextX = e.clientX - rect.left;
     const nextY = e.clientY - rect.top;
-    const tracker = mouseTrackerRef.current;
 
+    const tracker = mouseTrackerRef.current;
     if (tracker.active) {
       tracker.vx = Math.max(-28, Math.min(28, nextX - tracker.x));
       tracker.vy = Math.max(-28, Math.min(28, nextY - tracker.y));
@@ -394,15 +416,22 @@ export default function ExperienceSection({
     tracker.x = nextX;
     tracker.y = nextY;
     tracker.active = true;
+
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      setBoardHoverActive(true);
+      loupePosSetters.current.xTo?.(nextX);
+      loupePosSetters.current.yTo?.(nextY);
+    }
   };
 
   const handleBoardMouseLeave = () => {
     mouseTrackerRef.current.active = false;
     mouseTrackerRef.current.vx = 0;
     mouseTrackerRef.current.vy = 0;
+    setBoardHoverActive(false);
+    setHoveredId(null);
   };
 
-  // Pluck all connected strings with a visible wave when a user clicks a pin or "Pluck Strings"
   const pluckStringsForCard = (cardId) => {
     STRING_CONNECTIONS.forEach((conn, idx) => {
       if (conn.from === cardId || conn.to === cardId) {
@@ -416,282 +445,71 @@ export default function ExperienceSection({
     });
   };
 
-  const toggleEvidenceNote = (id) => {
-    setSelectedId(id);
+  const handleInspectCard = (id) => {
+    soundEngine.playLoupeFocus(true);
     pluckStringsForCard(id);
-    setOpenNotes((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+    setZoomedId(id);
   };
 
-  const handleExpandAllNotes = (expand) => {
-    const next = {};
-    allItems.forEach((item) => {
-      next[item.id] = expand;
-    });
-    setOpenNotes(next);
+  const handleZoomOut = () => {
+    soundEngine.playLoupeFocus(false);
+    setZoomedId(null);
   };
 
-  const handleTraceNext = () => {
-    const visibleItems = allItems.filter((item) =>
-      activeFilter === 'all' ? true : item.category === activeFilter
-    );
+  const handleStepFocusPin = (direction) => {
     if (visibleItems.length === 0) return;
-    const currentIndex = visibleItems.findIndex((i) => i.id === selectedId);
-    const nextItem = visibleItems[(currentIndex + 1) % visibleItems.length];
-    setSelectedId(nextItem.id);
+    const currIdx = visibleItems.findIndex((i) => i.id === (zoomedId || focusId));
+    const nextIdx = (currIdx + direction + visibleItems.length) % visibleItems.length;
+    const nextItem = visibleItems[nextIdx];
+    soundEngine.playLoupeFocus(true);
     pluckStringsForCard(nextItem.id);
-    setOpenNotes((prev) => ({ ...prev, [nextItem.id]: true }));
+    setZoomedId(nextItem.id);
   };
-
-  const connectedIds = new Set([focusId]);
-  STRING_CONNECTIONS.forEach((conn) => {
-    if (conn.from === focusId) connectedIds.add(conn.to);
-    if (conn.to === focusId) connectedIds.add(conn.from);
-  });
 
   const activeConnectionLabels = STRING_CONNECTIONS.filter(
     (conn) => conn.from === focusId || conn.to === focusId
   );
 
-  const workItems = allItems.filter((i) => i.category === 'work');
-  const eduItems = allItems.filter((i) => i.category === 'education');
-  const showWork = activeFilter === 'all' || activeFilter === 'work';
-  const showEdu = activeFilter === 'all' || activeFilter === 'education';
-
-  const renderPinnedCard = (item) => {
-    const isEducation = item.category === 'education';
-    const title = isEducation ? item.degree : item.role;
-    const subtitle = isEducation ? item.institution : item.organization;
-    const isFocused = focusId === item.id;
-    const isDirectlyConnected = connectedIds.has(item.id);
-    const isNoteOpen = !!openNotes[item.id];
-    const isRightPin = item.pinSide === 'right';
-
-    return (
-      <motion.article
-        key={item.id}
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.32, ease: 'easeOut' }}
-        onMouseEnter={() => {
-          setHoveredId(item.id);
-          setPluckedConnLabel('');
-        }}
-        onMouseLeave={() => setHoveredId(null)}
-        className={`relative z-20 transition-transform duration-200 ${
-          isFocused ? 'rotate-0 scale-[1.01]' : item.tilt
-        }`}
-      >
-        {/* Main Pinned Evidence Card (Reference 1 Yellow/Cream Aesthetic) */}
-        <div
-          className={`relative bg-[#F2E5C6] border-[3px] border-[#111111] rounded-2xl overflow-hidden transition-shadow duration-200 ${
-            isFocused
-              ? 'shadow-[10px_10px_0px_#111111] ring-3 ring-[#FFD026]'
-              : isDirectlyConnected
-              ? 'shadow-[7px_7px_0px_#111111] ring-2 ring-[#FF4D38]'
-              : 'shadow-[5px_5px_0px_#111111]'
-          }`}
-        >
-          {/* Corner Push-Pin Anchor sitting on the INNER ALLEY EDGE so strings never cross card text */}
-          <button
-            ref={(el) => {
-              pinRefs.current[item.id] = el;
-            }}
-            type="button"
-            onClick={() => toggleEvidenceNote(item.id)}
-            aria-label={`Pin tack for ${title}: click to toggle evidence note`}
-            style={{ backgroundColor: item.pinColor }}
-            className={`absolute top-2.5 ${
-              isRightPin ? 'right-2.5' : 'left-2.5'
-            } z-20 w-7 h-7 rounded-full border-[2.5px] border-[#111111] flex items-center justify-center`}
-          >
-            <span className="w-2 h-2 rounded-full bg-[#FFFDF7]" />
-          </button>
-
-          {/* Top Yellow Period Header Bar */}
-          <button
-            type="button"
-            onClick={() => toggleEvidenceNote(item.id)}
-            aria-expanded={isNoteOpen}
-            className={`w-full bg-[#FFD026] border-b-[3px] border-[#111111] py-2.5 flex items-center justify-between gap-2 text-left hover:bg-[#ffda47] ${
-              isRightPin ? 'pl-4 pr-12' : 'pl-12 pr-4'
-            }`}
-          >
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="px-2 py-0.5 bg-[#111111] text-[#FFD026] font-pixel text-[10px] font-bold">
-                {item.yearKey}
-              </span>
-              <span className="font-mono-code text-xs sm:text-sm font-bold text-[#111111] truncate">
-                {item.period}
-              </span>
-            </div>
-
-            <span
-              className={`px-2.5 py-0.5 border-2 border-[#111111] rounded font-pixel text-[9px] font-bold uppercase shrink-0 ${
-                isNoteOpen
-                  ? 'bg-[#1FD655] text-[#111111]'
-                  : 'bg-[#FFFDF7] text-[#111111]'
-              }`}
-            >
-              {isNoteOpen ? 'HIDE NOTE ▲' : 'EVIDENCE ▼'}
-            </span>
-          </button>
-
-          {/* Card Body */}
-          <div className="p-4 sm:p-5 space-y-3">
-            <div>
-              <span
-                style={{
-                  backgroundColor: isEducation ? '#19B5FE' : '#FF85B3',
-                }}
-                className="inline-block px-2.5 py-0.5 border border-[#111111] rounded-full font-pixel text-[9px] font-bold uppercase text-[#111111] mb-1.5"
-              >
-                {item.type}
-              </span>
-              <h4 className="font-heading text-lg sm:text-xl font-extrabold text-[#111111] leading-snug">
-                {title}
-              </h4>
-              <p className="font-mono-code text-xs font-bold text-[#111111]/80 mt-0.5">
-                {subtitle} • {item.location}
-              </p>
-            </div>
-
-            <p className="text-xs sm:text-sm text-[#111111] leading-relaxed font-medium">
-              {item.summary}
-            </p>
-
-            {/* Skill & Craft Pills */}
-            <div className="flex flex-wrap gap-1.5 pt-1">
-              {item.highlights.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-2.5 py-0.5 bg-[#FFFDF7] border-2 border-[#111111] rounded-full font-mono-code text-[11px] font-bold text-[#111111]"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            {/* Attached Sticky Note Evidence Flap (Smooth 60fps tracked by requestAnimationFrame) */}
-            <AnimatePresence initial={false}>
-              {isNoteOpen && (
-                <motion.div
-                  key="sticky-evidence"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden pt-2"
-                >
-                  <div className="relative bg-[#FF85B3] border-[2.5px] border-[#111111] rounded-xl p-3.5 shadow-[4px_4px_0px_#111111] space-y-2.5">
-                    <div
-                      className="w-16 h-3 bg-[#FFFDF7]/80 border border-[#111111] mx-auto -mt-5 mb-1 -rotate-2"
-                      aria-hidden="true"
-                    />
-
-                    <div className="flex items-center justify-between font-pixel text-[10px] font-bold text-[#111111]">
-                      <span className="flex items-center gap-1.5">
-                        <IconDocument className="w-3.5 h-3.5" />
-                        <span>PINNED FIELD NOTES // DELIVERABLES</span>
-                      </span>
-                      <span>#{item.id.toUpperCase()}</span>
-                    </div>
-
-                    {item.deliverables && item.deliverables.length > 0 && (
-                      <ul className="space-y-1.5">
-                        {item.deliverables.map((point, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2 text-xs font-bold text-[#111111] bg-[#FFFDF7] px-2.5 py-2 border-2 border-[#111111] rounded-lg"
-                          >
-                            <IconCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                            <span>{point}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
-                      {item.relatedProjectId ? (
-                        <a
-                          href={`#${item.relatedProjectId}`}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (onInspectProject) {
-                              onInspectProject(item.relatedProjectId);
-                            } else {
-                              onNavigate?.('projects');
-                            }
-                          }}
-                          className="brutalist-btn inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[9px] font-bold uppercase"
-                        >
-                          <IconVhsTape className="w-3.5 h-3.5" />
-                          <span>
-                            {item.relatedProjectLabel || 'Jump to Project'}
-                          </span>
-                        </a>
-                      ) : (
-                        <span className="font-mono-code text-[10px] font-bold text-[#111111]/80">
-                          PROVINCIAL &amp; REGIONAL RECORD
-                        </span>
-                      )}
-
-                      <span className="font-script text-lg font-bold text-[#111111]">
-                        Verified Record ★
-                      </span>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </div>
-      </motion.article>
-    );
-  };
-
   return (
     <section
       id="experience"
+      ref={sectionRef}
       aria-labelledby="experience-heading"
-      className="relative bg-blueprint-grid border-b-[4px] border-[#111111] py-16 sm:py-24"
+      className="relative bg-blueprint-grid border-b-[4px] border-[#111111] py-16 sm:py-24 overflow-x-clip"
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-8">
-        {/* Section Header + Board Controls */}
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-6">
+        {/* Rectangular OS Header + Filter Controls (No pills wrapping heading) */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-[#1FD655] border-[3px] border-[#111111] rounded-full shadow-[6px_6px_0px_#111111] self-start">
-            <IconTimeline className="w-5 h-5" />
+          <div className="inline-flex items-center gap-3 px-4 sm:px-5 py-3 bg-[#1FD655] border-[3px] border-[#111111] rounded-xl shadow-[5px_5px_0px_#111111] self-start">
+            <IconTimeline className="w-5 h-5 shrink-0" />
             <h2
               id="experience-heading"
               className="font-heading text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight"
             >
-              Experience & Education (Creator Pinboard)
+              Experience &amp; Education (Investigation Board)
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label="Filter pinboard cards"
-              className="flex items-center gap-1.5"
-            >
+            <div role="group" aria-label="Filter corkboard pins" className="flex flex-wrap items-center gap-1.5">
               {[
-                { id: 'all', label: `All Pins (${String(allItems.length).padStart(2, '0')})` },
+                { id: 'all', label: `All Pins (${allItems.length})` },
                 { id: 'work', label: 'Work & Org' },
                 { id: 'education', label: 'Edu & Awards' },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveFilter(tab.id)}
+                  onClick={() => {
+                    soundEngine.playUiTick();
+                    setZoomedId(null);
+                    setActiveFilter(tab.id);
+                  }}
                   aria-pressed={activeFilter === tab.id}
                   className={`px-3 py-2 min-h-[44px] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase shadow-[3px_3px_0px_#111111] ${
                     activeFilter === tab.id
                       ? 'bg-[#FFD026] text-[#111111]'
-                      : 'bg-[#FFFDF7] text-[#111111] hover:bg-[#F2E5C6]'
+                      : 'bg-[#FFFFFF] text-[#111111] hover:bg-[#E2E6EE]'
                   }`}
                 >
                   {tab.label}
@@ -699,194 +517,399 @@ export default function ExperienceSection({
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={handleTraceNext}
-              className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-[#FF4D38] text-[#FFFDF7] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
-            >
-              <IconReboot className="w-3.5 h-3.5" />
-              <span>TRACE NEXT PIN ▶</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleExpandAllNotes(true)}
-              className="px-3 py-2 min-h-[44px] bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase shadow-[3px_3px_0px_#111111] hover:bg-[#FFD026]"
-            >
-              OPEN ALL NOTES
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleExpandAllNotes(false)}
-              className="px-3 py-2 min-h-[44px] bg-[#F2E5C6] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase shadow-[3px_3px_0px_#111111] hover:bg-[#FF85B3]"
-            >
-              FOLD NOTES
-            </button>
+            {zoomedItem ? (
+              <button
+                type="button"
+                onClick={handleZoomOut}
+                className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-[#FF4D38] text-[#FFFFFF] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+              >
+                <IconReboot className="w-3.5 h-3.5" />
+                <span>ZOOM OUT BOARD</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleStepFocusPin(1)}
+                className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-[#19B5FE] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+              >
+                <IconMagnifier className="w-3.5 h-3.5" />
+                <span>INSPECT NEXT PIN</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* =====================================================================
-            OPTION 3: CREATOR PINBOARD WITH INTERACTIVE ELASTIC CENTER-ALLEY CORDS
-        ===================================================================== */}
-        <div className="bg-[#E8C574] border-[4px] border-[#111111] rounded-3xl p-3 sm:p-5 shadow-[12px_12px_0px_#111111]">
-          {/* Top Detective Board Status Strip */}
-          <div className="bg-[#14181F] text-[#FFFDF7] border-[3px] border-[#111111] rounded-2xl px-4 py-3 mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="w-3.5 h-3.5 rounded-full bg-[#FF4D38] border-2 border-[#FFFDF7]" />
-              <span className="font-pixel text-xs sm:text-sm text-[#FFD026]">
-                ELASTIC_CORD_BOARD // SWIPE CURSOR ACROSS ANY RED CORD TO PLUCK IT
+        {/* WALNUT WOOD FRAME + WARM CORKBOARD */}
+        <div className="bg-[#5C3A1E] border-[4px] border-[#111111] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-[6px_6px_0px_#111111] sm:shadow-[12px_12px_0px_#111111]">
+          {/* Detective Status Strip */}
+          <div className="bg-[#14181F] text-[#FFFFFF] border-[3px] border-[#111111] rounded-xl px-3.5 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <IconMagnifier className="w-4 h-4 shrink-0" />
+              <span className="font-pixel text-[10px] sm:text-xs text-[#FFD026] truncate">
+                {zoomedItem
+                  ? `OPTICAL LENS FOCUS // ${zoomedItem.boardTitle}`
+                  : 'HOVER WITH MAGNIFIER OR CLICK ANY CARD TO ZOOM IN'}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               {pluckedConnLabel ? (
-                <span className="px-2.5 py-1 bg-[#1FD655] text-[#111111] border border-[#111111] rounded font-mono-code text-[11px] font-bold">
-                  ★ PLUCKED: {pluckedConnLabel}
+                <span className="px-2 py-0.5 bg-[#1FD655] text-[#111111] border border-[#111111] rounded font-mono-code text-[10px] font-bold">
+                  CORD: {pluckedConnLabel}
                 </span>
               ) : (
-                activeConnectionLabels.slice(0, 2).map((conn) => (
+                activeConnectionLabels.slice(0, 1).map((conn) => (
                   <span
                     key={conn.id}
-                    className="px-2.5 py-1 bg-[#FF4D38] text-[#FFFDF7] border border-[#FFFDF7] rounded font-mono-code text-[11px] font-bold"
+                    className="px-2 py-0.5 bg-[#FF4D38] text-[#FFFFFF] border border-[#FFFFFF] rounded font-mono-code text-[10px] font-bold"
                   >
-                    ★ {conn.label}
+                    LINK: {conn.label}
                   </span>
                 ))
               )}
             </div>
           </div>
 
-          {/* Inner Pinboard Canvas with Dedicated Center Alley for Red Cords */}
+          {/* INNER CORKBOARD VIEWPORT */}
           <div
             ref={boardRef}
+            data-cursor="none"
             onMouseMove={handleBoardMouseMove}
             onMouseLeave={handleBoardMouseLeave}
-            className="relative bg-[#1B2028] border-[3px] border-[#111111] rounded-2xl px-4 sm:px-6 lg:px-8 py-7 sm:py-9 overflow-hidden"
-            style={{
-              backgroundImage:
-                'radial-gradient(rgba(242, 229, 198, 0.16) 1.5px, transparent 1.5px)',
-              backgroundSize: '24px 24px',
-            }}
+            className={`relative bg-cork-board border-[3px] border-[#111111] rounded-xl p-4 sm:p-6 lg:p-8 overflow-hidden shadow-[inset_0_0_24px_rgba(17,17,17,0.35)] ${
+              !zoomedItem && boardHoverActive ? 'md:cursor-none' : ''
+            }`}
           >
-            {/* 2-Column Pinned Evidence Layout with single Center Alley (never use grid-cols-12 with large gap!) */}
+            {/* Swinging Overhead Detective Lamp */}
             <div
-              className={`relative z-20 grid grid-cols-1 gap-10 items-start ${
-                activeFilter === 'all'
-                  ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20'
-                  : 'max-w-3xl mx-auto'
-              }`}
+              ref={lampRef}
+              aria-hidden="true"
+              style={{ transformOrigin: 'top center', transform: 'translateX(-50%)' }}
+              className="pointer-events-none hidden md:flex flex-col items-center absolute top-0 left-1/2 z-25"
             >
-              {/* LEFT BOARD ZONE: Work & Web Experience (Pins on inner RIGHT edge) */}
-              {showWork && (
-                <div className="min-w-0 space-y-7">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="inline-block px-4 sm:px-5 py-1.5 bg-[#1FD655] border-[3px] border-[#111111] rounded-full shadow-[4px_4px_0px_#111111] -rotate-1">
-                      <h3 className="font-script text-xl sm:text-2xl xl:text-3xl font-bold text-[#111111]">
-                        Work &amp; Organization Experience
-                      </h3>
-                    </div>
-                    <span className="px-2.5 py-1 bg-[#FFD026] border-2 border-[#111111] rounded font-pixel text-[10px] font-bold text-[#111111] shrink-0">
-                      PINS ON RIGHT ▶
-                    </span>
-                  </div>
-
-                  <div className="space-y-8">
-                    {workItems.map((item) => renderPinnedCard(item))}
-                  </div>
-                </div>
-              )}
-
-              {/* RIGHT BOARD ZONE: Education, Certifications & Awards (Pins on inner LEFT edge) */}
-              {showEdu && (
+              <div className="w-1 h-4 bg-[#111111]" />
+              <div className="w-14 h-5 bg-[#14181F] border-2 border-[#111111] rounded-t-full flex items-end justify-center">
+                <span className="w-6 h-1.5 bg-[#FFD026] rounded-b-full -mb-1" />
+              </div>
+            </div>
+            {/* Clue Sticky Notes (Desktop Atmosphere matching Reference Image 2) */}
+            {activeFilter === 'all' &&
+              !zoomedItem &&
+              CLUE_STICKY_NOTES.map((note) => (
                 <div
-                  className={`min-w-0 space-y-7 ${
-                    activeFilter === 'all' ? 'lg:mt-8' : ''
-                  }`}
+                  key={note.id}
+                  aria-hidden="true"
+                  style={{ backgroundColor: note.bg }}
+                  className={`pointer-events-none absolute z-10 px-2.5 py-1.5 border-2 border-[#111111] shadow-[3px_3px_0px_#111111] font-script text-lg font-bold text-[#111111] ${note.posClass}`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="px-2.5 py-1 bg-[#19B5FE] border-2 border-[#111111] rounded font-pixel text-[10px] font-bold text-[#111111] shrink-0">
-                      ◀ PINS ON LEFT
-                    </span>
-                    <div className="inline-block px-4 sm:px-5 py-1.5 bg-[#1FD655] border-[3px] border-[#111111] rounded-full shadow-[4px_4px_0px_#111111] rotate-1">
-                      <h3 className="font-script text-xl sm:text-2xl xl:text-3xl font-bold text-[#111111]">
-                        Education, Certs &amp; Awards
-                      </h3>
-                    </div>
-                  </div>
-
-                  <div className="space-y-8">
-                    {eduItems.map((edu) => renderPinnedCard(edu))}
-                  </div>
+                  {note.text}
                 </div>
-              )}
+              ))}
+
+            {/* ZOOMABLE BOARD LAYER (Pans & Zooms toward clicked card) */}
+            <div
+              ref={boardZoomLayerRef}
+              className="relative w-full will-change-transform origin-center"
+            >
+              {/* Spatial Macro Grid: All 10 Cards Visible & Readable From Afar */}
+              <div
+                className={`relative z-20 grid grid-cols-1 sm:grid-cols-2 ${
+                  activeFilter === 'all' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+                } gap-4 lg:gap-5 items-start`}
+              >
+                {visibleItems.map((item) => {
+                  const isEducation = item.category === 'education';
+                  const isHovered = hoveredId === item.id;
+                  const isZoomedTarget = zoomedId === item.id;
+                  const isDimmed = Boolean(zoomedId) && !isZoomedTarget;
+
+                  return (
+                    <button
+                      key={item.id}
+                      ref={(el) => {
+                        cardRefs.current[item.id] = el;
+                      }}
+                      type="button"
+                      onMouseEnter={() => setHoveredId(item.id)}
+                      onMouseLeave={() => setHoveredId((curr) => (curr === item.id ? null : curr))}
+                      onClick={() => handleInspectCard(item.id)}
+                      aria-label={`Inspect ${item.boardTitle}: ${item.boardTagline}`}
+                      className={`group relative text-left bg-[#FFFFFF] border-[3px] border-[#111111] rounded-xl overflow-hidden transition-all duration-200 focus-visible:ring-4 focus-visible:ring-[#FFD026] ${
+                        item.tilt
+                      } ${item.offset} ${
+                        isZoomedTarget
+                          ? 'z-30 rotate-0 scale-105 shadow-[8px_8px_0px_#111111] ring-4 ring-[#FFD026]'
+                          : isHovered
+                          ? 'z-30 rotate-0 scale-[1.06] shadow-[8px_8px_0px_#111111] ring-3 ring-[#FFD026]'
+                          : isDimmed
+                          ? 'opacity-35 shadow-[3px_3px_0px_#111111]'
+                          : 'shadow-[5px_5px_0px_#111111] hover:z-30'
+                      }`}
+                    >
+                      {/* Push-Pin Target Anchor on Top Center */}
+                      <span
+                        ref={(el) => {
+                          pinRefs.current[item.id] = el;
+                        }}
+                        aria-hidden="true"
+                        style={{ backgroundColor: item.pinColor }}
+                        className="absolute top-1.5 right-2 z-20 w-5 h-5 rounded-full border-2 border-[#111111] flex items-center justify-center"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#FFFFFF]" />
+                      </span>
+
+                      {/* High-Contrast Top Stamp Bar */}
+                      <div
+                        className={`px-3 py-1.5 pr-9 border-b-[2.5px] border-[#111111] flex items-center justify-between gap-2 ${
+                          isEducation ? 'bg-[#19B5FE]' : 'bg-[#FFD026]'
+                        }`}
+                      >
+                        <span className="px-1.5 py-0.5 bg-[#111111] text-[#FFFFFF] font-pixel text-[9px] font-bold">
+                          {item.yearKey}
+                        </span>
+                        <span className="font-pixel text-[9px] font-bold text-[#111111] uppercase">
+                          {item.type}
+                        </span>
+                      </div>
+
+                      {/* Macro Evidence Body (Clear from afar!) */}
+                      <div className="p-3.5 space-y-1.5">
+                        <h3 className="font-bungee text-sm sm:text-base text-[#111111] leading-tight tracking-wide">
+                          {item.boardTitle}
+                        </h3>
+                        <p className="font-mono-code text-[11px] font-bold text-[#111111]/85 leading-snug">
+                          {item.boardTagline}
+                        </p>
+                      </div>
+
+                      {/* Bottom Inspection Cue */}
+                      <div className="bg-[#EEF2F7] border-t-2 border-[#111111] px-3 py-1.5 flex items-center justify-between font-pixel text-[9px] font-bold text-[#1246B5]">
+                        <span>ZOOM IN TO READ</span>
+                        <IconMagnifier className="w-3.5 h-3.5" />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* 60FPS ELASTIC RED STRING LAYER (Behind cards at z-10 so cords never obscure card text) */}
+              <svg
+                className="pointer-events-none absolute inset-0 w-full h-full z-10"
+                aria-hidden="true"
+              >
+                {STRING_CONNECTIONS.map((conn) => (
+                  <g key={conn.id}>
+                    <path
+                      ref={(el) => {
+                        shadowPathRefs.current[conn.id] = el;
+                      }}
+                      fill="none"
+                      stroke="#111111"
+                      strokeWidth="4.8"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      ref={(el) => {
+                        mainPathRefs.current[conn.id] = el;
+                      }}
+                      fill="none"
+                      stroke="#FF4D38"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                    />
+                    <circle
+                      ref={(el) => {
+                        knotCircleRefs.current[conn.id] = el;
+                      }}
+                      r="5"
+                      fill="#1FD655"
+                      stroke="#111111"
+                      strokeWidth="2"
+                      style={{ display: 'none' }}
+                    />
+                  </g>
+                ))}
+              </svg>
+
+              {/* PUSH-PIN HEADS OVERLAY (Above cards at z-30) */}
+              <svg
+                className="pointer-events-none absolute inset-0 w-full h-full z-30"
+                aria-hidden="true"
+              >
+                {allItems.map((item) => (
+                  <g
+                    key={`cap-${item.id}`}
+                    ref={(el) => {
+                      pinGroupRefs.current[item.id] = el;
+                    }}
+                  >
+                    <circle r="9" fill={item.pinColor} stroke="#111111" strokeWidth="2.2" />
+                    <circle cx="-2" cy="-2" r="2.2" fill="#FFFFFF" />
+                  </g>
+                ))}
+                {/* Autonomous Signal Clue Bead traveling along red cords */}
+                <circle
+                  ref={travelerBeadRef}
+                  r="5.5"
+                  fill="#FFD026"
+                  stroke="#111111"
+                  strokeWidth="2.2"
+                  style={{ display: 'none' }}
+                />
+              </svg>
             </div>
 
-            {/* FOREGROUND 60FPS ELASTIC SVG RED-STRING OVERLAY (z-30, stays in the Center Alley) */}
-            <svg
-              className="pointer-events-none absolute inset-0 w-full h-full z-30"
+            {/* CUSTOM DETECTIVE MAGNIFYING GLASS LOUPE (Hover Follower on Desktop & Tablet) */}
+            <div
+              ref={loupeRef}
               aria-hidden="true"
+              className={`pointer-events-none hidden md:flex absolute top-0 left-0 z-40 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-150 ${
+                boardHoverActive && !zoomedItem ? 'opacity-100' : 'opacity-0'
+              }`}
             >
-              {STRING_CONNECTIONS.map((conn) => (
-                <g key={conn.id}>
-                  {/* Solid dark ink cord casing */}
-                  <path
-                    ref={(el) => {
-                      shadowPathRefs.current[conn.id] = el;
-                    }}
-                    fill="none"
-                    stroke="#111111"
-                    strokeWidth="5.5"
-                    strokeLinecap="round"
-                  />
-                  {/* Solid Opaque Red / Highlight Yellow Elastic Cord */}
-                  <path
-                    ref={(el) => {
-                      mainPathRefs.current[conn.id] = el;
-                    }}
-                    fill="none"
-                    stroke="#FF4D38"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-                  {/* Midpoint knot dot when active or plucked */}
-                  <circle
-                    ref={(el) => {
-                      knotCircleRefs.current[conn.id] = el;
-                    }}
-                    r="5.5"
-                    fill="#1FD655"
-                    stroke="#111111"
-                    strokeWidth="2.5"
-                    style={{ display: 'none' }}
-                  />
-                </g>
-              ))}
+              <div className="relative">
+                {/* Circular Magnifying Glass Rim */}
+                <div className="w-24 h-24 rounded-full border-[5px] border-[#111111] ring-3 ring-[#FFD026] bg-[#FFFFFF]/10 backdrop-brightness-110 shadow-[6px_6px_0px_rgba(17,17,17,0.45)] flex items-center justify-center overflow-hidden relative">
+                  {/* Glass Diagonal Glare */}
+                  <div className="absolute -top-3 -left-3 w-12 h-24 bg-white/30 rotate-25" />
+                  {hoveredId && (
+                    <span className="relative z-10 px-1.5 py-0.5 bg-[#FFD026] border border-[#111111] rounded font-pixel text-[8px] font-bold text-[#111111]">
+                      CLICK
+                    </span>
+                  )}
+                </div>
+                {/* Wooden & Brass Magnifier Handle */}
+                <div className="absolute -bottom-6 -right-5 w-4 h-10 bg-[#111111] border-2 border-[#FFD026] rounded-full -rotate-45 shadow-[2px_2px_0px_#111111]" />
+              </div>
+            </div>
 
-              {/* 3D Push-Pin Caps rendered right over the string ends at 60fps */}
-              {allItems.map((item) => (
-                <g
-                  key={`cap-${item.id}`}
-                  ref={(el) => {
-                    pinGroupRefs.current[item.id] = el;
-                  }}
+            {/* CRISP 1:1 OPTICAL MAGNIFYING LENS CASE FILE INSPECTOR (Opened on Card Click) */}
+            {zoomedItem && (
+              <div
+                role="dialog"
+                aria-modal="false"
+                aria-label={`Detailed case file for ${zoomedItem.boardTitle}`}
+                onClick={handleZoomOut}
+                className="fixed inset-0 z-[70] lg:absolute lg:inset-0 lg:z-40 flex items-center justify-center p-3 sm:p-5 bg-[#111111]/60 lg:bg-[#111111]/45 lg:rounded-xl"
+              >
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-full max-w-2xl bg-[#FFFFFF] border-[4px] border-[#111111] rounded-2xl shadow-[8px_8px_0px_#111111] overflow-hidden max-h-[82vh] flex flex-col"
                 >
-                  <circle
-                    r="11.5"
-                    fill="none"
-                    stroke="#FF4D38"
-                    strokeWidth="2.2"
-                  />
-                  <circle
-                    r="9.5"
-                    fill={item.pinColor}
-                    stroke="#111111"
-                    strokeWidth="2.5"
-                  />
-                  <circle cx="-2.5" cy="-2.5" r="2.8" fill="#FFFDF7" />
-                </g>
-              ))}
-            </svg>
+                  {/* Optical Magnifier Header */}
+                  <div
+                    className={`border-b-[3px] border-[#111111] px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 ${
+                      zoomedItem.category === 'education' ? 'bg-[#19B5FE]' : 'bg-[#FFD026]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <IconMagnifier className="w-4 h-4 shrink-0" />
+                      <span className="font-pixel text-[10px] sm:text-xs font-bold text-[#111111] truncate">
+                        FOCUS // {zoomedItem.boardTitle} ({zoomedItem.yearKey})
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleZoomOut}
+                      className="px-2.5 sm:px-3 py-1.5 min-h-[38px] bg-[#FF4D38] text-[#FFFFFF] border-2 border-[#111111] rounded font-pixel text-[9px] sm:text-[10px] font-bold uppercase whitespace-nowrap shrink-0 hover:bg-[#111111]"
+                    >
+                      <span className="hidden sm:inline">ZOOM OUT (ESC)</span>
+                      <span className="sm:hidden">CLOSE</span>
+                    </button>
+                  </div>
+
+                  {/* Scrollable Case Details */}
+                  <div className="p-4 sm:p-6 space-y-4 overflow-y-auto">
+                    <div>
+                      <h3 className="font-heading text-lg sm:text-2xl font-extrabold text-[#111111] leading-snug">
+                        {zoomedItem.category === 'education' ? zoomedItem.degree : zoomedItem.role}
+                      </h3>
+                      <p className="font-mono-code text-xs font-bold text-[#1246B5] mt-1 break-words">
+                        {zoomedItem.category === 'education'
+                          ? zoomedItem.institution
+                          : zoomedItem.organization}{' '}
+                        | {zoomedItem.period} | {zoomedItem.location}
+                      </p>
+                    </div>
+
+                    <p className="text-xs sm:text-sm text-[#111111] leading-relaxed font-medium">
+                      {zoomedItem.summary}
+                    </p>
+
+                    {zoomedItem.deliverables && zoomedItem.deliverables.length > 0 && (
+                      <ul className="bg-[#EEF2F7] border-2 border-[#111111] rounded-xl divide-y-2 divide-[#111111]/15">
+                        {zoomedItem.deliverables.map((point, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-start gap-2.5 px-3 py-2.5 text-xs font-bold text-[#111111]"
+                          >
+                            <IconCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                            <span className="min-w-0 break-words">{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {zoomedItem.highlights.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2.5 py-1 bg-[#E2E6EE] border-2 border-[#111111] rounded-md font-mono-code text-[11px] font-bold text-[#111111]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Bottom Pin Tracing Bar */}
+                  <div className="bg-[#D5DBE6] border-t-[3px] border-[#111111] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleStepFocusPin(-1)}
+                        className="brutalist-btn px-3 py-1.5 min-h-[40px] bg-[#FFFFFF] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                      >
+                        PREV PIN
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStepFocusPin(1)}
+                        className="brutalist-btn px-3 py-1.5 min-h-[40px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                      >
+                        NEXT PIN
+                      </button>
+                    </div>
+
+                    {zoomedItem.relatedProjectId && (
+                      <a
+                        href={`#${zoomedItem.relatedProjectId}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          soundEngine.playUiTick();
+                          if (onInspectProject) {
+                            onInspectProject(zoomedItem.relatedProjectId);
+                          } else {
+                            onNavigate?.('projects');
+                          }
+                        }}
+                        className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                      >
+                        <IconVhsTape className="w-3.5 h-3.5" />
+                        <span>{zoomedItem.relatedProjectLabel || 'OPEN PROJECT'}</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Section Handwritten Sub-Note */}
+        <div className="flex justify-end">
+          <div className="font-script text-2xl sm:text-3xl font-bold text-[#FFD026] drop-shadow-[3px_3px_0px_#111111]">
+            <HandwrittenText text="Follow the red strings across every verified milestone." />
           </div>
         </div>
       </div>

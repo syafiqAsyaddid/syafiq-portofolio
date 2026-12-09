@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -12,6 +12,8 @@ import SkillsSection from './components/sections/SkillsSection';
 import ProjectsSection from './components/sections/ProjectsSection';
 import ExperienceSection from './components/sections/ExperienceSection';
 import ContactSection from './components/sections/ContactSection';
+import TravellingCompanion from './components/ui/TravellingCompanion';
+import { soundEngine } from './utils/soundEngine';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,10 +22,24 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('desk');
   const [specsModalOpen, setSpecsModalOpen] = useState(false);
   const [requestedProject, setRequestedProject] = useState(null);
+  const [unlockedSecrets, setUnlockedSecrets] = useState([]);
+  const [ambientMotionPaused, setAmbientMotionPaused] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
+  );
 
   const lenisRef = useRef(null);
   const scrollVelocityRef = useRef(0);
   const mainContentRef = useRef(null);
+
+  const unlockSecret = useCallback((secretId) => {
+    setUnlockedSecrets((prev) => {
+      if (prev.includes(secretId)) return prev;
+      soundEngine.playSecretFound();
+      return [...prev, secretId];
+    });
+  }, []);
 
   // Initialize Lenis Smooth Scroll + Velocity Skew Effect
   useEffect(() => {
@@ -48,7 +64,7 @@ export default function App() {
       ScrollTrigger.update();
       scrollVelocityRef.current = e.velocity || 0;
       if (skewSetter) {
-        const clampedSkew = Math.max(-1.8, Math.min(1.8, (e.velocity || 0) * 0.06));
+        const clampedSkew = Math.max(-1.6, Math.min(1.6, (e.velocity || 0) * 0.055));
         skewSetter(clampedSkew);
         clearTimeout(resetTimeout);
         resetTimeout = setTimeout(() => {
@@ -90,7 +106,7 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.22 }
+      { threshold: 0.2 }
     );
 
     sectionIds.forEach((id) => {
@@ -101,7 +117,7 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
-  // Close Rationale Modal on Escape key (R-32)
+  // Close Rationale Modal on Escape key
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape' && specsModalOpen) {
@@ -114,11 +130,24 @@ export default function App() {
 
   const handleNavigate = (sectionId) => {
     setActiveSection(sectionId);
+
+    if (sectionId === 'desk') {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { duration: 1.2 });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
     const targetEl = document.getElementById(sectionId);
     if (!targetEl) return;
 
+    ScrollTrigger.refresh();
+    const duration = sectionId === 'about' && activeSection === 'desk' ? 1.45 : 1.0;
+
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(targetEl, { offset: 0 });
+      lenisRef.current.scrollTo(targetEl, { offset: 0, duration });
     } else {
       targetEl.scrollIntoView({ behavior: 'smooth' });
     }
@@ -130,35 +159,40 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#2074D4] text-[#111111] relative">
-      {/* Context-Aware Custom Retro Cursor */}
+    <div className="min-h-screen bg-[#2074D4] text-[#111111] relative overflow-x-clip">
       <CustomCursor />
 
-      {/* Section 00: Sticky Retro OS Taskbar */}
       <RetroTaskbar
         activeSection={activeSection}
         isBooted={isBooted}
         availability={portfolioData.profile.availability}
+        unlockedSecrets={unlockedSecrets}
         onNavigate={handleNavigate}
         onOpenSpecsModal={() => setSpecsModalOpen(true)}
       />
 
-      {/* Main Content Landmark */}
+      <TravellingCompanion
+        isBooted={isBooted}
+        activeSection={activeSection}
+        ambientMotionPaused={ambientMotionPaused}
+        onToggleAmbientMotion={() => setAmbientMotionPaused((prev) => !prev)}
+      />
+
       <main id="main-content">
-        {/* Section 01: Hero Creator's Desk & CRT Preloader */}
         <HeroDeskSection
           profile={{
             ...portfolioData.profile,
             systemVersion: portfolioData.meta.systemVersion,
           }}
+          projects={portfolioData.projects}
           isBooted={isBooted}
           onBootComplete={() => setIsBooted(true)}
           onNavigate={handleNavigate}
+          onUnlockSecret={unlockSecret}
+          ambientMotionPaused={ambientMotionPaused}
         />
 
-        {/* Scroll-Velocity Responsive OS World Container */}
         <div ref={mainContentRef} className="will-change-transform">
-          {/* Section 02: About Me (Developer ID Card) */}
           <AboutSection
             profile={portfolioData.profile}
             experience={portfolioData.experience}
@@ -166,42 +200,48 @@ export default function App() {
             skills={portfolioData.skills}
             scrollVelocityRef={scrollVelocityRef}
             onNavigate={handleNavigate}
+            onUnlockSecret={unlockSecret}
+            ambientMotionPaused={ambientMotionPaused}
           />
 
-          {/* Section 03: Services / What I Do (System Modules) */}
           <ServicesSection
             services={portfolioData.services}
             onNavigate={handleNavigate}
+            onUnlockSecret={unlockSecret}
+            ambientMotionPaused={ambientMotionPaused}
           />
 
-          {/* Section 04: Skills & Tech Stack (Control Panel + 2D Physics Box) */}
-          <SkillsSection skills={portfolioData.skills} />
+          <SkillsSection
+            skills={portfolioData.skills}
+            ambientMotionPaused={ambientMotionPaused}
+          />
 
-          {/* Section 05: Projects (Unified VHS Rack + Sticky Stacking Folder Bento) */}
           <ProjectsSection
             projects={portfolioData.projects}
             scrollVelocityRef={scrollVelocityRef}
             requestedProject={requestedProject}
+            ambientMotionPaused={ambientMotionPaused}
           />
 
-          {/* Section 06: Experience & Education (Career Timeline) */}
           <ExperienceSection
             experience={portfolioData.experience}
             education={portfolioData.education}
             onNavigate={handleNavigate}
             onInspectProject={handleInspectProject}
+            onUnlockSecret={unlockSecret}
+            ambientMotionPaused={ambientMotionPaused}
           />
         </div>
       </main>
 
-      {/* Section 07: Contact & Reboot Footer (Send_Message.exe) */}
       <ContactSection
         profile={portfolioData.profile}
         onRebootToTop={() => handleNavigate('desk')}
         onOpenSpecsModal={() => setSpecsModalOpen(true)}
+        ambientMotionPaused={ambientMotionPaused}
       />
 
-      {/* Accessible Design Decisions Log Modal (Antislop R-31) */}
+      {/* Design Decisions Log Modal (Antislop R-31) */}
       {specsModalOpen && (
         <div
           role="dialog"
@@ -211,7 +251,7 @@ export default function App() {
           onClick={() => setSpecsModalOpen(false)}
         >
           <div
-            className="w-full max-w-2xl bg-[#F2E5C6] border-[4px] border-[#111111] rounded-2xl shadow-[12px_12px_0px_#111111] overflow-hidden"
+            className="w-full max-w-2xl bg-[#E2E6EE] border-[4px] border-[#111111] rounded-2xl shadow-[8px_8px_0px_#111111] overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="bg-[#FFD026] border-b-[3px] border-[#111111] px-5 py-3 flex items-center justify-between">
@@ -223,15 +263,18 @@ export default function App() {
               </h2>
               <button
                 type="button"
-                onClick={() => setSpecsModalOpen(false)}
+                onClick={() => {
+                  soundEngine.playUiTick();
+                  setSpecsModalOpen(false);
+                }}
                 aria-label="Close design rationale dialog"
-                className="min-w-[40px] min-h-[40px] bg-[#FF4D38] text-[#FFFDF7] border-2 border-[#111111] rounded font-pixel text-xs font-bold"
+                className="min-w-[40px] min-h-[40px] bg-[#FF4D38] text-[#FFFFFF] border-2 border-[#111111] rounded font-pixel text-xs font-bold"
               >
                 X
               </button>
             </div>
             <div className="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              <p className="font-mono-code text-xs font-bold bg-[#FFFDF7] p-3 border-2 border-[#111111] rounded-lg">
+              <p className="font-mono-code text-xs font-bold bg-[#FFFFFF] p-3 border-2 border-[#111111] rounded-lg">
                 {portfolioData.meta.designRead}
               </p>
               <dl className="space-y-3">
@@ -239,7 +282,7 @@ export default function App() {
                   ([key, reason]) => (
                     <div
                       key={key}
-                      className="p-3 bg-[#FFFDF7] border-2 border-[#111111] rounded-xl"
+                      className="p-3 bg-[#FFFFFF] border-2 border-[#111111] rounded-xl"
                     >
                       <dt className="font-pixel text-[11px] font-bold uppercase text-[#1246B5]">
                         Why this {key}?
