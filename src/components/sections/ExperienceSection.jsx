@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import {
   IconTimeline,
@@ -153,7 +154,7 @@ export default function ExperienceSection({
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (!zoomedId) {
+    if (!zoomedId || window.innerWidth < 768) {
       gsap.to(zoomLayer, {
         scale: 1,
         x: 0,
@@ -182,7 +183,7 @@ export default function ExperienceSection({
     const rawOffsetX = (cardCenterX - boardCenterX - currentX) / currentScale;
     const rawOffsetY = (cardCenterY - boardCenterY - currentY) / currentScale;
 
-    const targetScale = window.innerWidth < 640 ? 1.35 : 1.78;
+    const targetScale = 1.78;
     const targetX = Math.max(-boardRect.width * 0.42, Math.min(boardRect.width * 0.42, -rawOffsetX * targetScale));
     const targetY = Math.max(-boardRect.height * 0.42, Math.min(boardRect.height * 0.42, -rawOffsetY * targetScale));
 
@@ -780,126 +781,130 @@ export default function ExperienceSection({
               </div>
             </div>
 
-            {/* CRISP 1:1 OPTICAL MAGNIFYING LENS CASE FILE INSPECTOR (Opened on Card Click) */}
-            {zoomedItem && (
-              <div
-                role="dialog"
-                aria-modal="false"
-                aria-label={`Detailed case file for ${zoomedItem.boardTitle}`}
-                onClick={handleZoomOut}
-                className="fixed inset-0 z-[70] lg:absolute lg:inset-0 lg:z-40 flex items-center justify-center p-3 sm:p-5 bg-[#111111]/60 lg:bg-[#111111]/45 lg:rounded-xl"
-              >
+            {/* CRISP 1:1 OPTICAL MAGNIFYING LENS CASE FILE INSPECTOR (Portaled to document.body so ancestor will-change-transform never shifts fixed positioning) */}
+            {zoomedItem &&
+              typeof document !== 'undefined' &&
+              createPortal(
                 <div
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-2xl bg-[#FFFFFF] border-[4px] border-[#111111] rounded-2xl shadow-[8px_8px_0px_#111111] overflow-hidden max-h-[82vh] flex flex-col"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`Detailed case file for ${zoomedItem.boardTitle}`}
+                  onClick={handleZoomOut}
+                  className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-[#111111]/65"
                 >
-                  {/* Optical Magnifier Header */}
                   <div
-                    className={`border-b-[3px] border-[#111111] px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 ${
-                      zoomedItem.category === 'education' ? 'bg-[#19B5FE]' : 'bg-[#FFD026]'
-                    }`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-full max-w-2xl bg-[#FFFFFF] border-[4px] border-[#111111] rounded-2xl shadow-[8px_8px_0px_#111111] overflow-hidden max-h-[82vh] flex flex-col"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <IconMagnifier className="w-4 h-4 shrink-0" />
-                      <span className="font-pixel text-[10px] sm:text-xs font-bold text-[#111111] truncate">
-                        FOCUS // {zoomedItem.boardTitle} ({zoomedItem.yearKey})
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleZoomOut}
-                      className="px-2.5 sm:px-3 py-1.5 min-h-[38px] bg-[#FF4D38] text-[#FFFFFF] border-2 border-[#111111] rounded font-pixel text-[9px] sm:text-[10px] font-bold uppercase whitespace-nowrap shrink-0 hover:bg-[#111111]"
+                    {/* Optical Magnifier Header */}
+                    <div
+                      className={`border-b-[3px] border-[#111111] px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 ${
+                        zoomedItem.category === 'education' ? 'bg-[#19B5FE]' : 'bg-[#FFD026]'
+                      }`}
                     >
-                      <span className="hidden sm:inline">ZOOM OUT (ESC)</span>
-                      <span className="sm:hidden">CLOSE</span>
-                    </button>
-                  </div>
-
-                  {/* Scrollable Case Details */}
-                  <div className="p-4 sm:p-6 space-y-4 overflow-y-auto">
-                    <div>
-                      <h3 className="font-heading text-lg sm:text-2xl font-extrabold text-[#111111] leading-snug">
-                        {zoomedItem.category === 'education' ? zoomedItem.degree : zoomedItem.role}
-                      </h3>
-                      <p className="font-mono-code text-xs font-bold text-[#1246B5] mt-1 break-words">
-                        {zoomedItem.category === 'education'
-                          ? zoomedItem.institution
-                          : zoomedItem.organization}{' '}
-                        | {zoomedItem.period} | {zoomedItem.location}
-                      </p>
-                    </div>
-
-                    <p className="text-xs sm:text-sm text-[#111111] leading-relaxed font-medium">
-                      {zoomedItem.summary}
-                    </p>
-
-                    {zoomedItem.deliverables && zoomedItem.deliverables.length > 0 && (
-                      <ul className="bg-[#EEF2F7] border-2 border-[#111111] rounded-xl divide-y-2 divide-[#111111]/15">
-                        {zoomedItem.deliverables.map((point, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2.5 px-3 py-2.5 text-xs font-bold text-[#111111]"
-                          >
-                            <IconCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                            <span className="min-w-0 break-words">{point}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {zoomedItem.highlights.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-2.5 py-1 bg-[#E2E6EE] border-2 border-[#111111] rounded-md font-mono-code text-[11px] font-bold text-[#111111]"
-                        >
-                          {tag}
+                      <div className="flex items-center gap-2 min-w-0">
+                        <IconMagnifier className="w-4 h-4 shrink-0" />
+                        <span className="font-pixel text-[10px] sm:text-xs font-bold text-[#111111] truncate">
+                          FOCUS // {zoomedItem.boardTitle} ({zoomedItem.yearKey})
                         </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Bottom Pin Tracing Bar */}
-                  <div className="bg-[#D5DBE6] border-t-[3px] border-[#111111] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                      </div>
                       <button
                         type="button"
-                        onClick={() => handleStepFocusPin(-1)}
-                        className="brutalist-btn px-3 py-1.5 min-h-[40px] bg-[#FFFFFF] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                        onClick={handleZoomOut}
+                        className="px-2.5 sm:px-3 py-1.5 min-h-[38px] bg-[#FF4D38] text-[#FFFFFF] border-2 border-[#111111] rounded font-pixel text-[9px] sm:text-[10px] font-bold uppercase whitespace-nowrap shrink-0 hover:bg-[#111111]"
                       >
-                        PREV PIN
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleStepFocusPin(1)}
-                        className="brutalist-btn px-3 py-1.5 min-h-[40px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
-                      >
-                        NEXT PIN
+                        <span className="hidden sm:inline">ZOOM OUT (ESC)</span>
+                        <span className="sm:hidden">CLOSE</span>
                       </button>
                     </div>
 
-                    {zoomedItem.relatedProjectId && (
-                      <a
-                        href={`#${zoomedItem.relatedProjectId}`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          soundEngine.playUiTick();
-                          if (onInspectProject) {
-                            onInspectProject(zoomedItem.relatedProjectId);
-                          } else {
-                            onNavigate?.('projects');
-                          }
-                        }}
-                        className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
-                      >
-                        <IconVhsTape className="w-3.5 h-3.5" />
-                        <span>{zoomedItem.relatedProjectLabel || 'OPEN PROJECT'}</span>
-                      </a>
-                    )}
+                    {/* Scrollable Case Details */}
+                    <div className="p-4 sm:p-6 space-y-4 overflow-y-auto">
+                      <div>
+                        <h3 className="font-heading text-lg sm:text-2xl font-extrabold text-[#111111] leading-snug">
+                          {zoomedItem.category === 'education' ? zoomedItem.degree : zoomedItem.role}
+                        </h3>
+                        <p className="font-mono-code text-xs font-bold text-[#1246B5] mt-1 break-words">
+                          {zoomedItem.category === 'education'
+                            ? zoomedItem.institution
+                            : zoomedItem.organization}{' '}
+                          | {zoomedItem.period} | {zoomedItem.location}
+                        </p>
+                      </div>
+
+                      <p className="text-xs sm:text-sm text-[#111111] leading-relaxed font-medium">
+                        {zoomedItem.summary}
+                      </p>
+
+                      {zoomedItem.deliverables && zoomedItem.deliverables.length > 0 && (
+                        <ul className="bg-[#EEF2F7] border-2 border-[#111111] rounded-xl divide-y-2 divide-[#111111]/15">
+                          {zoomedItem.deliverables.map((point, idx) => (
+                            <li
+                              key={idx}
+                              className="flex items-start gap-2.5 px-3 py-2.5 text-xs font-bold text-[#111111]"
+                            >
+                              <IconCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                              <span className="min-w-0 break-words">{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {zoomedItem.highlights.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-2.5 py-1 bg-[#E2E6EE] border-2 border-[#111111] rounded-md font-mono-code text-[11px] font-bold text-[#111111]"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Bottom Pin Tracing Bar */}
+                    <div className="bg-[#D5DBE6] border-t-[3px] border-[#111111] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleStepFocusPin(-1)}
+                          className="brutalist-btn px-3 py-1.5 min-h-[40px] bg-[#FFFFFF] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                        >
+                          PREV PIN
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStepFocusPin(1)}
+                          className="brutalist-btn px-3 py-1.5 min-h-[40px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                        >
+                          NEXT PIN
+                        </button>
+                      </div>
+
+                      {zoomedItem.relatedProjectId && (
+                        <a
+                          href={`#${zoomedItem.relatedProjectId}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            soundEngine.playUiTick();
+                            setZoomedId(null);
+                            if (onInspectProject) {
+                              onInspectProject(zoomedItem.relatedProjectId);
+                            } else {
+                              onNavigate?.('projects');
+                            }
+                          }}
+                          className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                        >
+                          <IconVhsTape className="w-3.5 h-3.5" />
+                          <span>{zoomedItem.relatedProjectLabel || 'OPEN PROJECT'}</span>
+                        </a>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </div>
-            )}
+                </div>,
+                document.body
+              )}
           </div>
         </div>
 
