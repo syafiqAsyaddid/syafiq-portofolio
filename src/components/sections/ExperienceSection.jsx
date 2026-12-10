@@ -15,11 +15,9 @@ const STRING_CONNECTIONS = [
   { id: 'conn-1', from: 'exp-1', to: 'edu-1', label: "D'Cool SEO & Analytics to IPB Software Eng." },
   { id: 'conn-2', from: 'exp-1', to: 'exp-2', label: "D'Cool Live Web to Ekasari 100/100 SEO" },
   { id: 'conn-3', from: 'exp-2', to: 'exp-3', label: 'PHP CMS Automation to Laravel School GIS' },
-  { id: 'conn-4', from: 'edu-1', to: 'exp-4', label: 'D4 TRPL Coursework to Inez Figma & GPS UI' },
-  { id: 'conn-5', from: 'exp-3', to: 'exp-4', label: 'Leaflet.js District Map to Live GPS Fleet Map' },
+  { id: 'conn-4', from: 'exp-3', to: 'exp-5', label: 'Regional GIS Build to Schoter Portal (500+ Visitors)' },
   { id: 'conn-6', from: 'exp-3', to: 'edu-3', label: 'BNSP Certification to Laravel Production' },
   { id: 'conn-7', from: 'edu-1', to: 'exp-5', label: 'BSI Inspirasi Awardee to Kesmah BEM KM' },
-  { id: 'conn-8', from: 'exp-4', to: 'exp-5', label: 'Campus Builds to Schoter Portal (500+ Visitors)' },
   { id: 'conn-9', from: 'exp-5', to: 'exp-6', label: 'BEM KM Welfare to 11 Campus Committees' },
   { id: 'conn-10', from: 'edu-1', to: 'edu-2', label: 'SMKS Telkom TKJ to IPB University D4' },
   { id: 'conn-11', from: 'edu-2', to: 'edu-3', label: 'High School to BNSP & Dicoding Certs' },
@@ -27,14 +25,13 @@ const STRING_CONNECTIONS = [
   { id: 'conn-13', from: 'edu-4', to: 'exp-6', label: 'Martial Arts Discipline to PATRIOT Leadership' },
 ];
 
-// Spatial placement order across the 4-column desktop corkboard so all 10 cards read clearly from afar
+// Spatial placement order across the desktop corkboard so all 9 cards read clearly from afar
 const BOARD_LAYOUT_META = {
   'exp-1': { pinColor: '#FF4D38', tilt: 'lg:-rotate-2', offset: 'lg:mt-0' },
   'exp-2': { pinColor: '#1FD655', tilt: 'lg:rotate-1', offset: 'lg:mt-4' },
   'edu-1': { pinColor: '#FF85B3', tilt: 'lg:-rotate-1', offset: 'lg:mt-1' },
   'edu-3': { pinColor: '#19B5FE', tilt: 'lg:rotate-2', offset: 'lg:mt-5' },
   'exp-3': { pinColor: '#19B5FE', tilt: 'lg:rotate-2', offset: 'lg:mt-2' },
-  'exp-4': { pinColor: '#FFD026', tilt: 'lg:-rotate-2', offset: 'lg:mt-0' },
   'exp-5': { pinColor: '#FF85B3', tilt: 'lg:rotate-1', offset: 'lg:mt-3' },
   'edu-2': { pinColor: '#FFD026', tilt: 'lg:-rotate-1', offset: 'lg:mt-1' },
   'exp-6': { pinColor: '#FF7A1A', tilt: 'lg:-rotate-2', offset: 'lg:mt-1' },
@@ -110,7 +107,7 @@ export default function ExperienceSection({
       };
     });
 
-    const orderedIds = ['exp-1', 'exp-2', 'edu-1', 'edu-3', 'exp-3', 'exp-4', 'exp-5', 'edu-2', 'exp-6', 'edu-4'];
+    const orderedIds = ['exp-1', 'exp-2', 'edu-1', 'edu-3', 'exp-3', 'exp-5', 'edu-2', 'exp-6', 'edu-4'];
     return orderedIds.map((id) => mapById[id]).filter(Boolean);
   }, [experience, education]);
 

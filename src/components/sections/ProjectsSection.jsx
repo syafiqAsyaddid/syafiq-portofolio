@@ -649,14 +649,12 @@ export default function ProjectsSection({
                   }`}
                 >
                   {activeScreenshot ? (
-                    <div className="h-[235px] sm:h-[255px] overflow-hidden relative bg-[#EEF2F7]">
+                    <div className="h-[235px] sm:h-[255px] overflow-y-auto relative bg-[#EEF2F7]">
                       <img
                         src={activeScreenshot}
                         alt={`${project.title} ${currentView} screenshot`}
-                        width="1280"
-                        height="800"
                         loading="lazy"
-                        className={`w-full h-auto object-cover object-top transition-transform duration-1000 ease-in-out ${
+                        className={`w-full h-auto block object-cover object-top transition-transform duration-1000 ease-in-out ${
                           isAutoScrolled ? '-translate-y-1/3' : 'translate-y-0'
                         }`}
                       />
