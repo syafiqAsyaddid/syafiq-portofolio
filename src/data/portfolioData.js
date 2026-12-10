@@ -27,7 +27,7 @@ export const portfolioData = {
       height: 577,
       alt: 'Portrait photo of Syafiq Fathinas Syaddid wearing glasses and a navy button-up shirt',
     },
-    cvUrl: 'https://docs.google.com/document/d/1QqgI33I-a3uXlYWSwP97mb1qy9dBAuLJLEo105Rv0B8/preview',
+    cvUrl: '/CV_Syafiq%20Fathinas%20Syaddid.pdf',
     greeting: 'Hello!',
     bioParagraphs: [
       'Applied Bachelor (D4) Software Engineering Technology student at IPB University (GPA 3.16/4.00, BSI Scholarship Inspirasi Awardee) and BNSP-certified Junior Web Programmer based in Bogor, West Java, Indonesia.',

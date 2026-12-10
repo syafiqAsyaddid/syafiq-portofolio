@@ -133,7 +133,7 @@ export default function RetroTaskbar({
                     className="w-full flex items-center gap-2.5 px-2.5 py-2 min-h-[42px] rounded text-left text-xs font-heading font-bold text-[#111111] bg-[#FFFFFF] hover:bg-[#1FD655] border border-[#111111]"
                   >
                     <IconDocument className="w-4 h-4 shrink-0" />
-                    <span>Open Resume / CV (Docs)</span>
+                    <span>Open Resume / CV (PDF)</span>
                   </a>
                 )}
 
