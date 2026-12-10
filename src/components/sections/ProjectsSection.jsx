@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { AnimatePresence, motion } from 'framer-motion';
-import MarqueeBanner from '../ui/MarqueeBanner';
 import {
   IconVhsTape,
   IconGlobe,
@@ -14,47 +13,6 @@ import {
 import { OdometerValue } from '../ui/KineticText';
 import { soundEngine } from '../../utils/soundEngine';
 import { useInViewport } from '../../hooks/useInViewport';
-
-// Deterministic SVG QR-like Matrix Generator for Project URLs
-function ProjectQrCode({ value = 'https://example.com' }) {
-  const size = 9;
-  const cells = [];
-  let hash = 0;
-  for (let i = 0; i < value.length; i++) {
-    hash = (hash * 31 + value.charCodeAt(i)) % 1000003;
-  }
-
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
-      const isCorner =
-        (r < 3 && c < 3) ||
-        (r < 3 && c >= size - 3) ||
-        (r >= size - 3 && c < 3);
-      const bit = isCorner
-        ? r === 1 && c === 1
-          ? true
-          : r === 0 || r === 2 || c === 0 || c === 2
-        : ((hash >> ((r * size + c) % 20)) + r * 3 + c * 7) % 2 === 0;
-      if (bit) {
-        cells.push(<rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" fill="#111111" />);
-      }
-    }
-  }
-
-  return (
-    <svg
-      viewBox={`0 0 ${size} ${size}`}
-      width="56"
-      height="56"
-      shapeRendering="crispEdges"
-      className="w-14 h-14 bg-[#FFFFFF] p-1 border-2 border-[#111111] rounded shrink-0"
-      role="img"
-      aria-label={`QR code for ${value}`}
-    >
-      {cells}
-    </svg>
-  );
-}
 
 const folderEnvelopeVariants = {
   collapsed: {
@@ -71,7 +29,7 @@ const folderEnvelopeVariants = {
     y: 0,
     transformOrigin: 'top center',
     transition: {
-      duration: 0.48,
+      duration: 0.45,
       ease: [0.22, 1, 0.36, 1],
     },
   },
@@ -90,7 +48,6 @@ const folderEnvelopeVariants = {
 
 export default function ProjectsSection({
   projects,
-  scrollVelocityRef,
   requestedProject = null,
   ambientMotionPaused = false,
 }) {
@@ -160,7 +117,7 @@ export default function ProjectsSection({
     return `PLAY 00:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}:${String(frames).padStart(2, '0')}`;
   };
 
-  // Compute viewport-clamped stickyTop for every card in STACK ALL mode so cards NEVER get cut in half!
+  // Compute viewport-clamped stickyTop for every card in STACK ALL mode so cards NEVER clip
   const recalcStackedTops = useCallback(() => {
     if (!showAllStacked || typeof window === 'undefined') return;
     const viewportH = window.innerHeight;
@@ -177,7 +134,6 @@ export default function ProjectsSection({
       }
       const cardH = el.offsetHeight;
       if (cardH > availableH) {
-        // Negative sticky top lets the user scroll completely down to the card's bottom edge before sticking
         nextTops[proj.id] = Math.min(desiredTop, availableH - cardH - 12);
       } else {
         nextTops[proj.id] = desiredTop;
@@ -229,9 +185,9 @@ export default function ProjectsSection({
         const rect = tapeEl.getBoundingClientRect();
         const centerY = rect.top + rect.height / 2;
         const dist = Math.abs(e.clientY - centerY);
-        if (dist < 42) return 28;
-        if (dist < 105) return 14;
-        if (dist < 165) return 6;
+        if (dist < 42) return 24;
+        if (dist < 105) return 12;
+        if (dist < 165) return 5;
         return 0;
       });
       setTapeOffsets(nextOffsets);
@@ -281,11 +237,11 @@ export default function ProjectsSection({
     setTimeout(() => {
       setDeckStage('unfolding');
       setUnfoldCycle((c) => c + 1);
-    }, 280);
+    }, 260);
 
     setTimeout(() => {
       setDeckStage('loaded');
-    }, 840);
+    }, 800);
   };
 
   const handleFolderTabClick = (tabProjectId, isStackedMode) => {
@@ -353,10 +309,10 @@ export default function ProjectsSection({
                   style={{
                     backgroundColor: isCurrent ? project.folderTabColor : '#C7CFDE',
                   }}
-                  className={`px-3 sm:px-4 py-2 min-h-[42px] rounded-t-xl border-t-[3px] border-x-[3px] border-[#111111] font-pixel text-[10px] sm:text-xs font-bold transition-transform shrink-0 ${
+                  className={`px-3 sm:px-4 py-2 min-h-[42px] rounded-t-xl border-t-[3px] border-x-[3px] border-[#111111] font-mono-code text-[11px] sm:text-xs font-bold transition-transform shrink-0 ${
                     isCurrent
                       ? 'text-[#111111] translate-y-[3px] z-20'
-                      : 'text-[#111111]/75 hover:bg-[#FFD026]'
+                      : 'text-[#111111]/80 hover:bg-[#FFD026]'
                   }`}
                 >
                   {tabProj.tabCode}
@@ -366,13 +322,13 @@ export default function ProjectsSection({
           </div>
 
           <div className="hidden md:flex items-center gap-2 pb-1.5 shrink-0">
-            <span className="px-3 py-1 bg-[#FFFFFF] border-2 border-[#111111] rounded-md font-pixel text-[10px] font-bold">
+            <span className="px-3 py-1 bg-[#FFFFFF] border-2 border-[#111111] rounded-md font-mono-code text-[11px] font-bold">
               FILE // {project.tabCode}
             </span>
           </div>
         </div>
 
-        {/* SOLID HIGH-CONTRAST SILVER-SLATE FOLDER JACKET (Never blends into blue grid!) */}
+        {/* SOLID HIGH-CONTRAST SILVER-SLATE FOLDER JACKET */}
         <motion.div
           variants={isAccordionMode ? folderEnvelopeVariants : undefined}
           initial={isAccordionMode ? 'collapsed' : false}
@@ -381,7 +337,7 @@ export default function ProjectsSection({
           style={{ perspective: 1400 }}
           className="relative bg-[#D5DBE6] border-[4px] border-[#111111] rounded-b-3xl rounded-tr-3xl shadow-[6px_6px_0px_#111111] sm:shadow-[10px_10px_0px_#111111] overflow-hidden origin-top"
         >
-          {/* Colored Binder Top Strip fused cleanly with active folder tab */}
+          {/* Colored Binder Top Strip */}
           <div
             style={{ backgroundColor: project.folderTabColor }}
             className="h-3.5 border-b-[3px] border-[#111111] w-full"
@@ -396,15 +352,15 @@ export default function ProjectsSection({
             />
           )}
 
-          {/* COMPACT WIDESCREEN 12-COLUMN CASE FILE LAYOUT (Fits comfortably inside viewport without cutoff) */}
+          {/* 12-COLUMN CASE FILE LAYOUT */}
           <div className="p-3.5 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-            {/* LEFT 6 COLS: Identity + Metrics + Overview/Deliverables Switcher */}
+            {/* LEFT 6 COLS: Identity + Verified Metrics + Overview/Deliverables Switcher */}
             <div className="lg:col-span-6 bg-[#FFFFFF] border-[3px] border-[#111111] rounded-2xl overflow-hidden shadow-[4px_4px_0px_#111111] flex flex-col justify-between min-w-0">
               <div className="h-2.5 bg-[#FFD026] border-b-[2.5px] border-[#111111]" />
 
               <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
-                {/* Compact Inline Header: App Logo + Title + QR/Stamp */}
-                <div className="flex items-start justify-between gap-3">
+                {/* Inline Header: App Logo + Title + Clean Status Badge */}
+                <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
                     <div className="w-14 h-14 grid grid-cols-2 grid-rows-2 border-[2.5px] border-[#111111] rounded-xl overflow-hidden shadow-[2px_2px_0px_#111111] shrink-0">
                       <div
@@ -443,12 +399,19 @@ export default function ProjectsSection({
                     </div>
                   </div>
 
-                  {project.liveUrl || project.repoUrl ? (
-                    <div className="hidden sm:flex items-center gap-2 shrink-0 bg-[#EEF2F7] p-1.5 border-2 border-[#111111] rounded-lg">
-                      <ProjectQrCode value={project.liveUrl || project.repoUrl} />
-                    </div>
+                  {project.liveUrl ? (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => soundEngine.playUiTick()}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#1FD655] border-2 border-[#111111] rounded-md font-mono-code text-[10px] font-bold text-[#111111] shrink-0 hover:bg-[#FFD026]"
+                    >
+                      <span className="w-2 h-2 rounded-xs bg-[#111111]" aria-hidden="true" />
+                      <span>LIVE SITE</span>
+                    </a>
                   ) : (
-                    <span className="hidden sm:inline-block px-2 py-1 bg-[#EEF2F7] border-2 border-[#111111] rounded font-pixel text-[8px] font-bold text-[#1246B5] shrink-0">
+                    <span className="inline-block px-2.5 py-1 bg-[#EEF2F7] border-2 border-[#111111] rounded-md font-mono-code text-[10px] font-bold text-[#1246B5] shrink-0">
                       PRIVATE BUILD
                     </span>
                   )}
@@ -466,15 +429,15 @@ export default function ProjectsSection({
                   ))}
                 </div>
 
-                {/* Ruled Telemetry Strip */}
+                {/* Ruled Telemetry Strip (Readable wrapping on mobile, zero ellipsis clipping) */}
                 {project.metrics && project.metrics.length > 0 && (
                   <div className="border-2 border-[#111111] rounded-xl bg-[#EEF2F7] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-x divide-y lg:divide-y-0 divide-[#111111]/20 overflow-hidden">
                     {project.metrics.map((metric) => (
-                      <div key={metric.label} className="px-2.5 py-2">
+                      <div key={metric.label} className="px-2.5 py-2 min-w-0">
                         <div className="font-heading text-xs sm:text-sm font-extrabold text-[#111111] leading-tight">
                           <OdometerValue value={metric.value} />
                         </div>
-                        <div className="font-mono-code text-[9px] font-bold text-[#111111]/75 mt-0.5 truncate">
+                        <div className="font-mono-code text-[10px] font-bold text-[#111111]/80 mt-0.5 leading-tight break-words">
                           {metric.label}
                         </div>
                       </div>
@@ -484,7 +447,7 @@ export default function ProjectsSection({
 
                 {/* Overview / Deliverables Tab Bar */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center gap-1.5 border-b-2 border-[#111111] pb-2">
+                  <div className="flex flex-wrap items-center gap-1.5 border-b-2 border-[#111111] pb-2">
                     <button
                       type="button"
                       onClick={() => {
@@ -492,7 +455,7 @@ export default function ProjectsSection({
                         setLeftTabMap((prev) => ({ ...prev, [project.id]: 'overview' }));
                       }}
                       aria-pressed={leftTab === 'overview'}
-                      className={`px-3 py-1.5 min-h-[36px] border-2 border-[#111111] rounded-md font-pixel text-[9px] sm:text-[10px] font-bold uppercase ${
+                      className={`px-3 py-1.5 min-h-[38px] border-2 border-[#111111] rounded-md font-mono-code text-[11px] font-bold uppercase ${
                         leftTab === 'overview'
                           ? 'bg-[#FFD026] text-[#111111]'
                           : 'bg-[#EEF2F7] text-[#111111] hover:bg-[#E2E6EE]'
@@ -507,7 +470,7 @@ export default function ProjectsSection({
                         setLeftTabMap((prev) => ({ ...prev, [project.id]: 'deliverables' }));
                       }}
                       aria-pressed={leftTab === 'deliverables'}
-                      className={`px-3 py-1.5 min-h-[36px] border-2 border-[#111111] rounded-md font-pixel text-[9px] sm:text-[10px] font-bold uppercase ${
+                      className={`px-3 py-1.5 min-h-[38px] border-2 border-[#111111] rounded-md font-mono-code text-[11px] font-bold uppercase ${
                         leftTab === 'deliverables'
                           ? 'bg-[#1FD655] text-[#111111]'
                           : 'bg-[#EEF2F7] text-[#111111] hover:bg-[#E2E6EE]'
@@ -529,7 +492,7 @@ export default function ProjectsSection({
                             target="_blank"
                             rel="noreferrer"
                             onClick={() => soundEngine.playUiTick()}
-                            className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                            className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-mono-code text-xs font-bold uppercase"
                           >
                             <IconGlobe className="w-3.5 h-3.5" />
                             <span>VISIT LIVE SITE</span>
@@ -542,7 +505,7 @@ export default function ProjectsSection({
                             target="_blank"
                             rel="noreferrer"
                             onClick={() => soundEngine.playUiTick()}
-                            className={`brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase ${
+                            className={`brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[42px] border-2 border-[#111111] rounded-lg font-mono-code text-xs font-bold uppercase ${
                               project.liveUrl
                                 ? 'bg-[#EEF2F7] text-[#111111]'
                                 : 'bg-[#FFD026] text-[#111111]'
@@ -577,15 +540,15 @@ export default function ProjectsSection({
               </div>
             </div>
 
-            {/* RIGHT 6 COLS: Interactive Browser Preview (Supports Live Screenshot Images + Fallback UI) */}
+            {/* RIGHT 6 COLS: Interactive Browser Preview */}
             <div className="lg:col-span-6 bg-[#FFFFFF] border-[3px] border-[#111111] rounded-2xl overflow-hidden shadow-[4px_4px_0px_#111111] flex flex-col justify-between min-w-0">
               <div className="bg-[#E2E6EE] border-b-[3px] border-[#111111] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="w-2.5 h-2.5 rounded-xs bg-[#FF4D38] border border-[#111111] shrink-0" />
                   <span className="w-2.5 h-2.5 rounded-xs bg-[#FFD026] border border-[#111111] shrink-0" />
                   <span className="w-2.5 h-2.5 rounded-xs bg-[#1FD655] border border-[#111111] shrink-0" />
-                  <span className="ml-1 px-2 py-0.5 bg-[#FFFFFF] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold truncate max-w-[140px] sm:max-w-[200px]">
-                    {project.liveUrl || project.previewUrlLabel}
+                  <span className="ml-1 px-2 py-0.5 bg-[#FFFFFF] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold truncate max-w-[160px] sm:max-w-[230px]">
+                    {project.previewUrlLabel || project.liveUrl}
                   </span>
                 </div>
 
@@ -597,7 +560,7 @@ export default function ProjectsSection({
                       setViewModes((prev) => ({ ...prev, [project.id]: 'desktop' }));
                     }}
                     aria-pressed={currentView === 'desktop'}
-                    className={`inline-flex items-center gap-1 px-2 py-1 min-h-[36px] border-2 border-[#111111] rounded font-pixel text-[9px] font-bold uppercase ${
+                    className={`inline-flex items-center gap-1 px-2 py-1 min-h-[36px] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold uppercase ${
                       currentView === 'desktop'
                         ? 'bg-[#FFD026] text-[#111111]'
                         : 'bg-[#FFFFFF] text-[#111111]'
@@ -607,22 +570,24 @@ export default function ProjectsSection({
                     <span>Desktop</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playUiTick();
-                      setViewModes((prev) => ({ ...prev, [project.id]: 'mobile' }));
-                    }}
-                    aria-pressed={currentView === 'mobile'}
-                    className={`inline-flex items-center gap-1 px-2 py-1 min-h-[36px] border-2 border-[#111111] rounded font-pixel text-[9px] font-bold uppercase ${
-                      currentView === 'mobile'
-                        ? 'bg-[#FFD026] text-[#111111]'
-                        : 'bg-[#FFFFFF] text-[#111111]'
-                    }`}
-                  >
-                    <IconMobile className="w-3 h-3" />
-                    <span>Mobile</span>
-                  </button>
+                  {project.mobileImage && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playUiTick();
+                        setViewModes((prev) => ({ ...prev, [project.id]: 'mobile' }));
+                      }}
+                      aria-pressed={currentView === 'mobile'}
+                      className={`inline-flex items-center gap-1 px-2 py-1 min-h-[36px] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold uppercase ${
+                        currentView === 'mobile'
+                          ? 'bg-[#FFD026] text-[#111111]'
+                          : 'bg-[#FFFFFF] text-[#111111]'
+                      }`}
+                    >
+                      <IconMobile className="w-3 h-3" />
+                      <span>Mobile</span>
+                    </button>
+                  )}
 
                   <button
                     type="button"
@@ -634,7 +599,7 @@ export default function ProjectsSection({
                       }));
                     }}
                     aria-pressed={isAutoScrolled}
-                    className="px-2 py-1 min-h-[36px] bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded font-pixel text-[9px] font-bold uppercase hover:bg-[#FFD026]"
+                    className="px-2 py-1 min-h-[36px] bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold uppercase hover:bg-[#FFD026]"
                   >
                     {isAutoScrolled ? 'TOP VIEW' : 'SCROLL VIEW'}
                   </button>
@@ -649,7 +614,7 @@ export default function ProjectsSection({
                   }`}
                 >
                   {activeScreenshot ? (
-                    <div className="h-[235px] sm:h-[255px] overflow-y-auto relative bg-[#EEF2F7]">
+                    <div className="h-[240px] sm:h-[270px] overflow-y-auto relative bg-[#EEF2F7]">
                       <img
                         src={activeScreenshot}
                         alt={`${project.title} ${currentView} screenshot`}
@@ -660,7 +625,7 @@ export default function ProjectsSection({
                       />
                     </div>
                   ) : (
-                    <div className="h-[235px] sm:h-[255px] overflow-y-auto p-3.5 space-y-3">
+                    <div className="h-[240px] sm:h-[270px] overflow-y-auto p-3.5 space-y-3">
                       <div
                         className={`space-y-3 transition-transform duration-700 ease-in-out ${
                           isAutoScrolled ? '-translate-y-20' : 'translate-y-0'
@@ -671,7 +636,7 @@ export default function ProjectsSection({
                           className="p-3.5 border-2 border-[#111111] rounded-xl shadow-[3px_3px_0px_#111111]"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-                            <span className="px-2 py-0.5 bg-[#FFFFFF] border border-[#111111] font-pixel text-[9px] font-bold">
+                            <span className="px-2 py-0.5 bg-[#FFFFFF] border border-[#111111] font-mono-code text-[10px] font-bold">
                               {currentView.toUpperCase()} VIEWPORT
                             </span>
                             <span className="font-mono-code text-[10px] font-bold">
@@ -699,7 +664,7 @@ export default function ProjectsSection({
                                     [project.id]: cIdx,
                                   }));
                                 }}
-                                className={`flex-1 min-w-[85px] px-2 py-1.5 text-[9px] font-pixel font-bold border-r border-[#111111] last:border-r-0 ${
+                                className={`flex-1 min-w-[85px] px-2 py-1.5 text-[10px] font-mono-code font-bold border-r border-[#111111] last:border-r-0 ${
                                   activeFeatureIdx === cIdx
                                     ? 'bg-[#FFD026] text-[#111111]'
                                     : 'bg-[#FFFFFF] text-[#111111] hover:bg-[#E2E6EE]'
@@ -732,20 +697,20 @@ export default function ProjectsSection({
                 </div>
               </div>
 
-              {/* Compact Highlight Strip */}
+              {/* Compact Highlight Strip (Never truncates mid-metric on mobile) */}
               <div
                 style={{ backgroundColor: project.highlight.mascotColor }}
-                className="border-t-[3px] border-[#111111] px-4 py-2.5 flex items-center justify-between gap-2"
+                className="border-t-[3px] border-[#111111] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <div className="font-pixel text-[10px] font-bold text-[#111111] truncate">
+                  <div className="font-mono-code text-xs font-bold text-[#111111] leading-snug break-words">
                     {project.highlight.title}
                   </div>
-                  <div className="font-mono-code text-[10px] font-bold text-[#111111]/85 truncate">
+                  <div className="font-mono-code text-[10px] font-bold text-[#111111]/85 leading-snug break-words">
                     {project.highlight.badgeText}
                   </div>
                 </div>
-                <span className="px-2 py-0.5 bg-[#FFFFFF] border-2 border-[#111111] rounded font-pixel text-[9px] font-bold shrink-0">
+                <span className="px-2 py-0.5 bg-[#FFFFFF] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold shrink-0">
                   VERIFIED
                 </span>
               </div>
@@ -761,187 +726,181 @@ export default function ProjectsSection({
       id="projects"
       ref={sectionRef}
       aria-labelledby="projects-vhs-heading"
-      className="relative border-b-[4px] border-[#111111] overflow-x-clip"
+      className="relative bg-blueprint-grid border-b-[4px] border-[#111111] py-16 sm:py-24 px-3 sm:px-8 overflow-x-clip"
     >
-      {/* THE VHS ARCHIVE RACK */}
+      {/* Floating Mini-CRT Hover Preview */}
       <div
-        ref={vhsRackRef}
-        onMouseLeave={handleResetWave}
-        className="relative bg-[#1B2028] text-[#FFFFFF] pt-14 sm:pt-20 pb-12 px-4 sm:px-8 overflow-hidden"
+        ref={miniTvRef}
+        aria-hidden="true"
+        className={`pointer-events-none fixed top-0 left-0 z-50 w-[260px] transition-opacity duration-200 hidden md:block ${
+          hoveredProject ? 'opacity-100' : 'opacity-0'
+        }`}
       >
-        <div
-          ref={miniTvRef}
-          aria-hidden="true"
-          className={`pointer-events-none fixed top-0 left-0 z-50 w-[260px] transition-opacity duration-200 hidden md:block ${
-            hoveredProject ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          {hoveredProject && (
-            <div className="bg-[#E2E6EE] border-[3px] border-[#111111] rounded-2xl p-2.5 shadow-[8px_8px_0px_#111111]">
-              <div className="flex items-center justify-between text-[9px] font-pixel text-[#111111] mb-1.5 px-1">
-                <span>MINI-CRT // {hoveredProject.tabCode}</span>
-                <span className="px-1.5 py-0.5 bg-[#1FD655] border border-[#111111]">
-                  LIVE PREVIEW
+        {hoveredProject && (
+          <div className="bg-[#E2E6EE] border-[3px] border-[#111111] rounded-2xl p-2.5 shadow-[8px_8px_0px_#111111]">
+            <div className="flex items-center justify-between text-[10px] font-mono-code font-bold text-[#111111] mb-1.5 px-1">
+              <span>MINI-CRT // {hoveredProject.tabCode}</span>
+              <span className="px-1.5 py-0.5 bg-[#1FD655] border border-[#111111]">
+                PREVIEW
+              </span>
+            </div>
+            <div className="relative aspect-[16/10] bg-[#1246B5] border-2 border-[#111111] rounded-lg p-2.5 text-[#FFFFFF] flex flex-col justify-between overflow-hidden">
+              <div className="crt-scanlines pointer-events-none absolute inset-0" />
+              <div className="relative z-10 flex items-center justify-between">
+                <span
+                  style={{ backgroundColor: hoveredProject.spineBg }}
+                  className="px-1.5 py-0.5 border border-[#111111] font-mono-code text-[10px] font-bold text-[#111111]"
+                >
+                  {hoveredProject.number}
+                </span>
+                <span className="font-mono-code text-[10px] text-[#FFD026]">
+                  {hoveredProject.techStack.slice(0, 2).join(' / ')}
                 </span>
               </div>
-              <div className="relative aspect-[16/10] bg-[#1246B5] border-2 border-[#111111] rounded-lg p-2.5 text-[#FFFFFF] flex flex-col justify-between overflow-hidden">
-                <div className="crt-scanlines pointer-events-none absolute inset-0" />
-                <div className="relative z-10 flex items-center justify-between">
-                  <span
-                    style={{ backgroundColor: hoveredProject.spineBg }}
-                    className="px-1.5 py-0.5 border border-[#111111] font-pixel text-[9px] font-bold text-[#111111]"
-                  >
-                    {hoveredProject.number}
-                  </span>
-                  <span className="font-mono-code text-[9px] text-[#FFD026]">
-                    {hoveredProject.techStack.slice(0, 2).join(' / ')}
-                  </span>
+              <div className="relative z-10 my-auto">
+                <div className="font-heading text-xs font-extrabold leading-snug text-[#FFFFFF]">
+                  {hoveredProject.title}
                 </div>
-                <div className="relative z-10 my-auto">
-                  <div className="font-heading text-xs font-extrabold leading-snug text-[#FFFFFF]">
-                    {hoveredProject.title}
-                  </div>
-                  <p className="font-mono-code text-[9px] text-[#E2E6EE] mt-1 line-clamp-2">
-                    {hoveredProject.previewScreens.heroHeadline}
-                  </p>
-                </div>
-                <div className="relative z-10 text-[9px] font-pixel text-[#FFD026]">
-                  CLICK TO LOAD INTO VCR DECK
-                </div>
+                <p className="font-mono-code text-[10px] text-[#E2E6EE] mt-1 line-clamp-2">
+                  {hoveredProject.previewScreens.heroHeadline}
+                </p>
+              </div>
+              <div className="relative z-10 text-[10px] font-mono-code font-bold text-[#FFD026]">
+                CLICK TO LOAD CASE STUDY
               </div>
             </div>
-          )}
+          </div>
+        )}
+      </div>
+
+      <div className="max-w-[1280px] mx-auto space-y-8 sm:space-y-10">
+        {/* Section Title Banner on Continuous Blueprint Grid */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="inline-flex items-center gap-3 px-4 sm:px-5 py-3 bg-[#FFD026] border-[3px] border-[#111111] rounded-xl shadow-[5px_5px_0px_#111111] self-start">
+            <IconVhsTape className="w-5 h-5 shrink-0" />
+            <h2
+              id="projects-vhs-heading"
+              className="font-heading text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight"
+            >
+              Selected Web Projects (6 Shipped Builds)
+            </h2>
+          </div>
+          <p className="font-mono-code text-xs font-bold text-[#111111] bg-[#E2E6EE] px-3.5 py-2 rounded-lg border-2 border-[#111111] self-start sm:self-auto">
+            MEDIA_ARCHIVE.EXE // SELECT ANY BUILD TO INSPECT
+          </p>
         </div>
 
-        <div className="max-w-[1180px] mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
-            <div className="space-y-2">
-              <h2
-                id="projects-vhs-heading"
-                className="font-heading text-3xl sm:text-4xl font-extrabold text-[#FFFFFF] tracking-tight"
-              >
-                Select a VHS Tape to Load Case Study
-              </h2>
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-md font-pixel text-[10px] font-bold uppercase">
-                <IconVhsTape className="w-4 h-4" />
-                <span>THE VHS ARCHIVE RACK</span>
-              </div>
+        {/* VHS ARCHIVE RACK FRAMED INSIDE A RETRO OS WINDOW (Seamless Blueprint Continuity) */}
+        <div
+          ref={vhsRackRef}
+          onMouseLeave={handleResetWave}
+          className="bg-[#D5DBE6] border-[4px] border-[#111111] rounded-2xl shadow-[6px_6px_0px_#111111] sm:shadow-[10px_10px_0px_#111111] overflow-hidden"
+        >
+          {/* Classic Cobalt OS Titlebar */}
+          <div className="bg-[#1246B5] text-[#FFFFFF] border-b-[3px] border-[#111111] px-4 py-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <IconVhsTape className="w-4 h-4 shrink-0" />
+              <span className="font-mono-code text-xs sm:text-sm font-bold tracking-wide truncate">
+                C:\PROJECTS\MEDIA_ARCHIVE.EXE
+              </span>
             </div>
-            <p className="font-mono-code text-xs text-[#E2E6EE] max-w-xs">
-              Click any VHS tape below to load it into the VCR Deck Reader and unfold its Case Study Folder.
-            </p>
+            <span className="px-2 py-0.5 bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold shrink-0">
+              {projects.length} TAPES READY
+            </span>
           </div>
 
-          <div className="flex flex-col gap-3.5">
-            {projects.map((project, idx) => {
-              const isLoadedInDeck = project.id === activeProjectId;
-              const waveX = tapeOffsets[idx] || 0;
-              const zigZagClass = idx % 2 === 0 ? 'md:mr-12' : 'md:ml-10';
+          <div className="bg-[#1B2028] p-3.5 sm:p-6">
+            <div className="flex flex-col gap-3">
+              {projects.map((project, idx) => {
+                const isLoadedInDeck = project.id === activeProjectId;
+                const waveX = tapeOffsets[idx] || 0;
 
-              return (
-                <button
-                  key={project.id}
-                  ref={(el) => {
-                    tapeRefs.current[idx] = el;
-                  }}
-                  type="button"
-                  data-cursor="vhs"
-                  data-cursor-label={`[ LOAD ${project.tabCode} ]`}
-                  onMouseEnter={() => setHoveredProject(project)}
-                  onFocus={() => setHoveredProject(project)}
-                  onClick={() => loadTapeIntoVcrDeck(project.id, true)}
-                  style={{
-                    transform: `translate3d(${
-                      isLoadedInDeck ? Math.max(waveX, 0) : waveX
-                    }px, 0, 0)`,
-                  }}
-                  className={`group relative w-full md:w-[calc(100%-3rem)] ${zigZagClass} min-h-[76px] sm:min-h-[88px] border-[3px] rounded-xl p-2 sm:p-3 shadow-[4px_4px_0px_#000000] sm:shadow-[6px_6px_0px_#000000] transition-all duration-200 ease-out flex items-center justify-between gap-2 sm:gap-3 text-left ${
-                    isLoadedInDeck
-                      ? 'bg-[#252D3A] border-[#1FD655] ring-2 ring-[#1FD655]'
-                      : 'bg-[#14181F] border-[#111111] hover:border-[#FFD026]'
-                  }`}
-                >
-                  <div className="hidden sm:flex flex-col items-center justify-center w-12 h-full border-r-2 border-[#FFFFFF]/15 pr-2 shrink-0">
-                    <span className="font-pixel text-[10px] font-bold text-[#E2E6EE] [writing-mode:vertical-rl] rotate-180">
-                      {isLoadedInDeck ? 'IN DECK' : 'VHS HI-FI'}
-                    </span>
-                  </div>
-
-                  <div
-                    style={{ backgroundColor: project.spineBg }}
-                    className="flex-1 min-w-0 h-full min-h-[56px] border-[2.5px] border-[#111111] rounded-lg px-3 sm:px-5 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                return (
+                  <button
+                    key={project.id}
+                    ref={(el) => {
+                      tapeRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    data-cursor="vhs"
+                    data-cursor-label={`[ LOAD ${project.tabCode} ]`}
+                    onMouseEnter={() => setHoveredProject(project)}
+                    onFocus={() => setHoveredProject(project)}
+                    onClick={() => loadTapeIntoVcrDeck(project.id, true)}
+                    style={{
+                      transform: `translate3d(${
+                        isLoadedInDeck ? Math.max(waveX, 0) : waveX
+                      }px, 0, 0)`,
+                    }}
+                    className={`group relative w-full min-h-[72px] sm:min-h-[82px] border-[3px] rounded-xl p-2 sm:p-2.5 shadow-[4px_4px_0px_#000000] transition-all duration-200 ease-out flex items-center justify-between gap-2 sm:gap-3 text-left ${
+                      isLoadedInDeck
+                        ? 'bg-[#252D3A] border-[#1FD655] ring-2 ring-[#1FD655]'
+                        : 'bg-[#14181F] border-[#111111] hover:border-[#FFD026]'
+                    }`}
                   >
-                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                      <span
-                        style={{ backgroundColor: project.spineAccent }}
-                        className="px-2 py-1 border-2 border-[#111111] rounded font-pixel text-xs sm:text-sm font-bold text-[#111111] shrink-0"
-                      >
-                        {project.number}
+                    <div className="hidden sm:flex flex-col items-center justify-center w-11 h-full border-r-2 border-[#FFFFFF]/15 pr-2 shrink-0">
+                      <span className="font-mono-code text-[10px] font-bold text-[#E2E6EE] [writing-mode:vertical-rl] rotate-180">
+                        {isLoadedInDeck ? 'ACTIVE' : 'BUILD'}
                       </span>
-                      <div className="min-w-0">
-                        <div className="font-bungee text-xs sm:text-xl text-[#111111] tracking-wide truncate">
-                          {project.vhsTitle}
+                    </div>
+
+                    <div
+                      style={{ backgroundColor: project.spineBg }}
+                      className="flex-1 min-w-0 min-h-[54px] border-[2.5px] border-[#111111] rounded-lg px-3 sm:px-4 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    >
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <span
+                          style={{ backgroundColor: project.spineAccent }}
+                          className="px-2 py-1 border-2 border-[#111111] rounded font-mono-code text-xs sm:text-sm font-bold text-[#111111] shrink-0"
+                        >
+                          {project.number}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="font-heading text-sm sm:text-lg font-extrabold text-[#111111] leading-snug line-clamp-2 sm:line-clamp-1">
+                            {project.title}
+                          </div>
+                          <div className="font-mono-code text-[10px] sm:text-xs font-bold text-[#111111]/85 leading-snug break-words">
+                            {project.categoryYear}
+                          </div>
                         </div>
-                        <div className="font-mono-code text-[10px] sm:text-xs font-bold text-[#111111]/85 truncate">
-                          {project.vhsSubtitle}
-                        </div>
+                      </div>
+
+                      <div className="hidden md:flex items-center gap-1.5 shrink-0">
+                        {project.techStack.slice(0, 3).map((tech) => (
+                          <span
+                            key={tech}
+                            className="px-2 py-0.5 bg-[#FFFFFF] border border-[#111111] rounded font-mono-code text-[10px] font-bold text-[#111111]"
+                          >
+                            {tech}
+                          </span>
+                        ))}
                       </div>
                     </div>
 
-                    <div className="hidden md:flex items-center gap-1.5 shrink-0">
-                      {project.techStack.slice(0, 3).map((tech) => (
-                        <span
-                          key={tech}
-                          className="px-2 py-0.5 bg-[#FFFFFF] border border-[#111111] rounded font-mono-code text-[10px] font-bold text-[#111111]"
-                        >
-                          {tech}
+                    <div className="flex items-center gap-2 pl-1 shrink-0" aria-hidden="true">
+                      {isLoadedInDeck ? (
+                        <span className="px-2 py-1 bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold">
+                          LOADED
                         </span>
-                      ))}
+                      ) : (
+                        <span className="font-mono-code text-[11px] font-bold text-[#FFD026] pr-1">
+                          LOAD
+                        </span>
+                      )}
                     </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pl-1 shrink-0" aria-hidden="true">
-                    {isLoadedInDeck ? (
-                      <span className="px-2 py-1 bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded font-pixel text-[9px] font-bold">
-                        LOADED
-                      </span>
-                    ) : (
-                      <span className="font-pixel text-[10px] text-[#FFD026] pr-1">
-                        LOAD
-                      </span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* VCR DECK SLOT BRIDGE + FOLDER SHOWCASE */}
-      <div
-        ref={vcrBridgeRef}
-        className="relative bg-blueprint-grid pb-20 sm:pb-24 scroll-mt-4"
-      >
-        <MarqueeBanner
-          items={[
-            'SELECTED WEB PROJECTS',
-            'VCR CASE READER ACTIVE',
-            'SELECTED WEB PROJECTS',
-            'ENGINEERING DATASHEETS',
-          ]}
-          bg="bg-[#FFD026]"
-          textColor="text-[#111111]"
-          tilt="rotate-0"
-          scrollVelocityRef={scrollVelocityRef}
-        />
-
-        <div className="max-w-[1280px] mx-auto px-3 sm:px-8 pt-8 sm:pt-10">
-          {/* MECHANICAL VCR DECK SLOT BRIDGE WITH LIVE PLAY REELS & TIMECODE */}
-          <div className="bg-[#D5DBE6] border-[4px] border-[#111111] rounded-2xl p-4 sm:p-5 shadow-[6px_6px_0px_#111111] sm:shadow-[10px_10px_0px_#111111] mb-8">
+        {/* VCR DECK READER + INTERACTIVE CASE STUDY FOLDER */}
+        <div ref={vcrBridgeRef} className="scroll-mt-6 space-y-7">
+          <div className="bg-[#D5DBE6] border-[4px] border-[#111111] rounded-2xl p-4 sm:p-5 shadow-[6px_6px_0px_#111111] sm:shadow-[10px_10px_0px_#111111]">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
               <div className="lg:col-span-3 bg-[#14181F] text-[#1FD655] border-[3px] border-[#111111] rounded-xl p-3 font-mono-code text-xs space-y-1">
-                <div className="flex items-center justify-between text-[10px] text-[#FFD026]">
+                <div className="flex items-center justify-between gap-2 text-[10px] text-[#FFD026]">
                   <span>{formatTimecode(vcrFrames)}</span>
                   <button
                     type="button"
@@ -949,12 +908,12 @@ export default function ProjectsSection({
                       soundEngine.playUiTick();
                       setReelPaused((p) => !p);
                     }}
-                    className="px-1.5 py-0.5 bg-[#FFFFFF] text-[#111111] border border-[#111111] rounded font-pixel text-[8px] font-bold"
+                    className="px-2 py-0.5 bg-[#FFFFFF] text-[#111111] border border-[#111111] rounded font-mono-code text-[9px] font-bold shrink-0"
                   >
                     {reelPaused ? 'PLAY REEL' : 'PAUSE REEL'}
                   </button>
                 </div>
-                <div className="font-pixel text-xs sm:text-sm text-[#1FD655] truncate">
+                <div className="font-mono-code text-xs sm:text-sm font-bold text-[#1FD655] truncate">
                   {deckStage === 'inserting'
                     ? `INSERTING ${activeProject.tabCode}...`
                     : deckStage === 'unfolding'
@@ -964,22 +923,22 @@ export default function ProjectsSection({
                 <div className="text-[10px] text-[#E2E6EE]">
                   {showAllStacked
                     ? 'MODE: ALL FOLDERS STACKED'
-                    : 'MODE: SINGLE TAPE ACCORDION'}
+                    : 'MODE: SINGLE CASE READER'}
                 </div>
               </div>
 
               <div className="lg:col-span-5 bg-[#1B2028] border-[3px] border-[#111111] rounded-xl p-2.5 relative overflow-hidden">
-                <div className="text-[9px] font-pixel text-[#E2E6EE]/80 mb-1 flex items-center justify-between px-1">
-                  <span>CASSETTE LOADING SLOT</span>
-                  <span>LOCKED: {activeProject.tabCode}</span>
+                <div className="text-[10px] font-mono-code font-bold text-[#E2E6EE]/85 mb-1 flex items-center justify-between gap-2 px-1">
+                  <span>CASSETTE READER</span>
+                  <span>LOADED: {activeProject.tabCode}</span>
                 </div>
 
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={`${activeProject.id}-${unfoldCycle}`}
-                    initial={{ y: -48, scale: 0.92, opacity: 0 }}
+                    initial={{ y: -40, scale: 0.94, opacity: 0 }}
                     animate={{ y: 0, scale: 1, opacity: 1 }}
-                    exit={{ y: 32, scale: 0.94, opacity: 0 }}
+                    exit={{ y: 28, scale: 0.94, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 320, damping: 22 }}
                     style={{ backgroundColor: activeProject.spineBg }}
                     className="border-[2.5px] border-[#111111] rounded-lg px-3 py-2 flex items-center justify-between gap-2"
@@ -987,16 +946,15 @@ export default function ProjectsSection({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
                         style={{ backgroundColor: activeProject.spineAccent }}
-                        className="px-2 py-0.5 border-2 border-[#111111] rounded font-pixel text-xs font-bold text-[#111111] shrink-0"
+                        className="px-2 py-0.5 border-2 border-[#111111] rounded font-mono-code text-xs font-bold text-[#111111] shrink-0"
                       >
                         {activeProject.number}
                       </span>
-                      <span className="font-bungee text-xs sm:text-sm text-[#111111] truncate">
-                        {activeProject.vhsTitle}
+                      <span className="font-heading text-xs sm:text-sm font-extrabold text-[#111111] leading-snug line-clamp-1">
+                        {activeProject.title}
                       </span>
                     </div>
 
-                    {/* Continuously Spinning VCR Tape Reels (Speeds up when inserting) */}
                     <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
                       {[0, 1].map((reelIdx) => (
                         <span
@@ -1021,8 +979,8 @@ export default function ProjectsSection({
                 <button
                   type="button"
                   onClick={() => handleStepTape(-1)}
-                  aria-label="Load previous VHS project tape"
-                  className="brutalist-btn px-3 py-2 min-h-[44px] bg-[#FFFFFF] text-[#111111] border-2 border-[#111111] rounded-xl font-pixel text-[10px] font-bold uppercase"
+                  aria-label="Load previous project"
+                  className="brutalist-btn px-3 py-2 min-h-[44px] bg-[#FFFFFF] text-[#111111] border-2 border-[#111111] rounded-xl font-mono-code text-xs font-bold uppercase"
                 >
                   PREV
                 </button>
@@ -1030,8 +988,8 @@ export default function ProjectsSection({
                 <button
                   type="button"
                   onClick={() => handleStepTape(1)}
-                  aria-label="Load next VHS project tape"
-                  className="brutalist-btn px-3 py-2 min-h-[44px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-xl font-pixel text-[10px] font-bold uppercase"
+                  aria-label="Load next project"
+                  className="brutalist-btn px-3 py-2 min-h-[44px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-xl font-mono-code text-xs font-bold uppercase"
                 >
                   NEXT
                 </button>
@@ -1040,7 +998,7 @@ export default function ProjectsSection({
                   type="button"
                   onClick={() => loadTapeIntoVcrDeck(activeProject.id, false)}
                   aria-label="Replay folder unfold animation"
-                  className="brutalist-btn inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded-xl font-pixel text-[10px] font-bold uppercase"
+                  className="brutalist-btn inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded-xl font-mono-code text-xs font-bold uppercase"
                 >
                   <IconReboot className="w-3.5 h-3.5" />
                   <span>UNFOLD</span>
@@ -1053,7 +1011,7 @@ export default function ProjectsSection({
                     setShowAllStacked((prev) => !prev);
                   }}
                   aria-pressed={showAllStacked}
-                  className="brutalist-btn px-3 py-2 min-h-[44px] bg-[#FF85B3] text-[#111111] border-2 border-[#111111] rounded-xl font-pixel text-[10px] font-bold uppercase"
+                  className="brutalist-btn px-3 py-2 min-h-[44px] bg-[#FF85B3] text-[#111111] border-2 border-[#111111] rounded-xl font-mono-code text-xs font-bold uppercase"
                 >
                   {showAllStacked ? 'DECK VIEW' : 'STACK ALL'}
                 </button>

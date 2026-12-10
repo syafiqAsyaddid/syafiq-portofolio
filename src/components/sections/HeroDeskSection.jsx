@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import MedalHanger from '../MedalHanger';
+import LanyardIPB from '../LanyardIPB';
 import {
   IconVhsTape,
   IconDocument,
@@ -24,17 +26,17 @@ const PHOSPHOR_THEMES = [
 const SCANLINE_MODES = ['CRT 85HZ', 'HEAVY', 'CRISP'];
 
 const CALENDAR_MILESTONES = [
-  { year: '2026', month: 'DEC', day: '99', title: 'TRACEAI 99.56%' },
-  { year: '2026', month: 'OCT', day: '100', title: "D'COOL 100 SEO" },
-  { year: '2026', month: 'JUL', day: '85', title: 'EKASARI CMS' },
+  { year: '2026', month: 'DEC', title: 'TRACEAI 99.56%' },
+  { year: '2026', month: 'NOV', title: "D'COOL 100 SEO" },
+  { year: '2026', month: 'JUL', title: 'EKASARI CMS' },
 ];
 
 export default function HeroDeskSection({
   profile,
   isBooted,
+  sfxEnabled = true,
   onBootComplete,
   onNavigate,
-  onUnlockSecret,
   projects = [],
   ambientMotionPaused = false,
 }) {
@@ -52,9 +54,8 @@ export default function HeroDeskSection({
   const layer1Ref = useRef(null);
   const layer2Ref = useRef(null);
   const layer3Ref = useRef(null);
-  const layer4Ref = useRef(null);
-  const fijiPropRef = useRef(null);
-  const sodaPropRef = useRef(null);
+  const leftDeskPropRef = useRef(null);
+  const rightDeskPropRef = useRef(null);
   const keychainRef = useRef(null);
   const leftEyeRef = useRef(null);
   const rightEyeRef = useRef(null);
@@ -74,16 +75,14 @@ export default function HeroDeskSection({
   const [degaussActive, setDegaussActive] = useState(false);
   const [scanModeIdx, setScanModeIdx] = useState(0);
   const [knobAngle, setKnobAngle] = useState(0);
-  const [pressedKey, setPressedKey] = useState(null); // 'ch' | 'enter' | 'fx' | null
+  const [pressedKey, setPressedKey] = useState(null);
   const [speakerPulse, setSpeakerPulse] = useState(false);
   const [isMuted, setIsMuted] = useState(() => soundEngine.isMuted());
 
   // Interactive Desk Prop States
   const [calendarIdx, setCalendarIdx] = useState(0);
   const [plantRustle, setPlantRustle] = useState(0);
-  const [sodaBubbles, setSodaBubbles] = useState(false);
-  const [waterTilt, setWaterTilt] = useState(0);
-  const [fanSpeed, setFanSpeed] = useState(1); // 0: OFF, 1: LOW, 2: TURBO
+  const [fanSpeed, setFanSpeed] = useState(1);
 
   const phosphor = PHOSPHOR_THEMES[phosphorIdx];
   const scanMode = SCANLINE_MODES[scanModeIdx];
@@ -98,7 +97,7 @@ export default function HeroDeskSection({
     setTimeout(() => setSpeakerPulse(false), 260);
   };
 
-  // Measure the exact center & dimensions of the CRT Glass Screen relative to the stage
+  // Measure CRT Glass Screen center for boot zoom-out & scroll portal breach
   const computeCrtFocus = () => {
     const rigEl = rigRef.current;
     const screenEl = crtScreenRef.current;
@@ -140,7 +139,7 @@ export default function HeroDeskSection({
     }
   }, []);
 
-  // Preloader 0% to 100% (~1.6s), then Zoom-Out to full desk
+  // Fast Preloader (~350ms) + crisp Zoom-Out (~650ms) so total first load is ~1s
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
@@ -151,7 +150,7 @@ export default function HeroDeskSection({
 
     let current = 0;
     const interval = setInterval(() => {
-      current += 10;
+      current += 20;
       if (current >= 100) {
         current = 100;
         clearInterval(interval);
@@ -159,7 +158,7 @@ export default function HeroDeskSection({
       } else {
         setProgress(current);
       }
-    }, 140);
+    }, 70);
 
     return () => clearInterval(interval);
   }, []);
@@ -176,8 +175,8 @@ export default function HeroDeskSection({
       scale: 1,
       x: 0,
       y: 0,
-      duration: 1.15,
-      ease: 'expo.inOut',
+      duration: 0.65,
+      ease: 'expo.out',
       onComplete: () => {
         onBootComplete?.();
       },
@@ -209,9 +208,9 @@ export default function HeroDeskSection({
         scrollTrigger: {
           trigger: sectionRef.current,
           start: 'top top',
-          end: '+=115%',
+          end: '+=105%',
           pin: true,
-          scrub: 0.85,
+          scrub: 0.75,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (self.progress > 0.42 && self.direction > 0 && !portalSoundFiredRef.current) {
@@ -224,7 +223,7 @@ export default function HeroDeskSection({
         },
       });
 
-      // Stage 1 (0 -> 0.35): Camera approaches CRT, foreground props part sideways, walls dim
+      // Stage 1: Approach CRT & part desk props subtly
       tl.to(
         rigRef.current,
         {
@@ -237,18 +236,18 @@ export default function HeroDeskSection({
         0
       );
 
-      if (fijiPropRef.current) {
+      if (leftDeskPropRef.current) {
         tl.to(
-          fijiPropRef.current,
-          { x: -200, y: 40, scale: 1.25, autoAlpha: 0, duration: 0.32, ease: 'power2.in' },
+          leftDeskPropRef.current,
+          { x: -160, y: 30, autoAlpha: 0, duration: 0.32, ease: 'power2.in' },
           0
         );
       }
 
-      if (sodaPropRef.current) {
+      if (rightDeskPropRef.current) {
         tl.to(
-          sodaPropRef.current,
-          { x: 200, y: 40, scale: 1.25, autoAlpha: 0, duration: 0.32, ease: 'power2.in' },
+          rightDeskPropRef.current,
+          { x: 160, y: 30, autoAlpha: 0, duration: 0.32, ease: 'power2.in' },
           0
         );
       }
@@ -257,7 +256,7 @@ export default function HeroDeskSection({
         tl.to(vignetteRef.current, { opacity: 0.84, duration: 0.35 }, 0);
       }
 
-      // Stage 2 (0.35 -> 0.78): Dissolve home UI, ignite 3D warp portal rings + live OS preview inside glass
+      // Stage 2: CRT warp portal rings inside monitor glass
       if (crtHomeUiRef.current) {
         tl.to(
           crtHomeUiRef.current,
@@ -302,7 +301,7 @@ export default function HeroDeskSection({
         );
       }
 
-      // Stage 3 (0.35 -> 1.0): Fly through the glass and push bezel past outer screen edges
+      // Stage 3: Enter OS screen
       tl.to(
         rigRef.current,
         {
@@ -316,17 +315,13 @@ export default function HeroDeskSection({
       );
     }, sectionRef);
 
-    // 4-Layer Mouse Parallax + Dangling Keychain Physics
+    // Subtle 2.5D Mouse Parallax on background walls & center monitor (wall physics props stay sharp & stable)
     const l1X = gsap.quickTo(layer1Ref.current, 'x', { duration: 0.45, ease: 'power3.out' });
     const l1Y = gsap.quickTo(layer1Ref.current, 'y', { duration: 0.45, ease: 'power3.out' });
-    const l2X = gsap.quickTo(layer2Ref.current, 'x', { duration: 0.4, ease: 'power3.out' });
-    const l2Y = gsap.quickTo(layer2Ref.current, 'y', { duration: 0.4, ease: 'power3.out' });
     const l3X = gsap.quickTo(layer3Ref.current, 'x', { duration: 0.35, ease: 'power3.out' });
     const l3Y = gsap.quickTo(layer3Ref.current, 'y', { duration: 0.35, ease: 'power3.out' });
     const l3RotY = gsap.quickTo(layer3Ref.current, 'rotationY', { duration: 0.4, ease: 'power3.out' });
     const l3RotX = gsap.quickTo(layer3Ref.current, 'rotationX', { duration: 0.4, ease: 'power3.out' });
-    const l4X = gsap.quickTo(layer4Ref.current, 'x', { duration: 0.3, ease: 'power3.out' });
-    const l4Y = gsap.quickTo(layer4Ref.current, 'y', { duration: 0.3, ease: 'power3.out' });
     const chainRot = keychainRef.current
       ? gsap.quickTo(keychainRef.current, 'rotation', { duration: 0.55, ease: 'elastic.out(1, 0.45)' })
       : null;
@@ -336,17 +331,13 @@ export default function HeroDeskSection({
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
 
-      l1X(nx * -8);
-      l1Y(ny * -8);
-      l2X(nx * -15);
-      l2Y(ny * -10);
-      l3X(nx * -18);
-      l3Y(ny * -12);
-      l3RotY(nx * 3.5);
-      l3RotX(ny * -3.5);
-      l4X(nx * -30);
-      l4Y(ny * -20);
-      if (chainRot) chainRot(nx * -14);
+      l1X(nx * -6);
+      l1Y(ny * -6);
+      l3X(nx * -12);
+      l3Y(ny * -8);
+      l3RotY(nx * 2.8);
+      l3RotX(ny * -2.8);
+      if (chainRot) chainRot(nx * -12);
 
       if (leftEyeRef.current && rightEyeRef.current) {
         const rectL = leftEyeRef.current.getBoundingClientRect();
@@ -425,7 +416,6 @@ export default function HeroDeskSection({
     soundEngine.playDegauss();
     setDegaussActive(true);
     setPhosphorIdx((prev) => (prev + 1) % PHOSPHOR_THEMES.length);
-    onUnlockSecret?.('crt_fx');
     setTimeout(() => setDegaussActive(false), 400);
   };
 
@@ -434,7 +424,6 @@ export default function HeroDeskSection({
     setCartridgeInserted(next);
     soundEngine.playCartridge(next);
     pulseSpeaker();
-    onUnlockSecret?.('cartridge');
   };
 
   const handleKnobTurn = () => {
@@ -449,38 +438,15 @@ export default function HeroDeskSection({
     pulseSpeaker();
   };
 
-  const handleSodaClick = () => {
-    soundEngine.playSodaFizz();
-    pulseSpeaker();
-    setSodaBubbles(true);
-    onUnlockSecret?.('soda_can');
-    if (sodaPropRef.current) {
-      gsap.fromTo(
-        sodaPropRef.current,
-        { rotation: -12, y: -10 },
-        { rotation: 0, y: 0, duration: 0.6, ease: 'elastic.out(1.2, 0.4)' }
-      );
-    }
-    setTimeout(() => setSodaBubbles(false), 900);
-  };
-
-  const handleFijiClick = () => {
-    soundEngine.playWaterSlosh();
-    pulseSpeaker();
-    setWaterTilt((prev) => (prev === 0 ? 12 : -prev));
-    setTimeout(() => setWaterTilt(0), 650);
-  };
-
   const handleCalendarFlip = () => {
     soundEngine.playPaperFlip();
     pulseSpeaker();
     setCalendarIdx((prev) => (prev + 1) % CALENDAR_MILESTONES.length);
-    onUnlockSecret?.('calendar');
   };
 
   const handlePlantRustle = () => {
     soundEngine.playPaperFlip();
-    setPlantRustle((prev) => (prev === 0 ? 8 : -prev));
+    setPlantRustle((prev) => (prev === 0 ? 7 : -prev));
     setTimeout(() => setPlantRustle(0), 500);
   };
 
@@ -498,26 +464,26 @@ export default function HeroDeskSection({
     <section
       id="desk"
       ref={sectionRef}
-      aria-label="Creator Desk and Retro Tactile Hardware Monitor"
+      aria-label="Creator Studio Desk and Tactile Hardware Monitor"
       className="relative min-h-screen w-full overflow-hidden bg-[#EEF2F7] flex flex-col justify-between select-none"
     >
-      {/* Skip Boot button during Preloader */}
+      {/* Skip Boot button during fast Preloader */}
       {!isBooted && (
         <div className="fixed top-4 right-4 z-[60]">
           <button
             type="button"
             onClick={handleSkipBoot}
-            className="brutalist-btn px-4 py-2 min-h-[44px] bg-[#FFD026] text-[#111111] border-[3px] border-[#111111] rounded-lg font-pixel text-xs font-bold uppercase"
+            className="brutalist-btn px-4 py-2 min-h-[44px] bg-[#FFD026] text-[#111111] border-[3px] border-[#111111] rounded-lg font-mono-code text-xs font-bold uppercase"
           >
             [ SKIP BOOT ]
           </button>
         </div>
       )}
 
-      {/* 2.5D Camera Stage */}
+      {/* 2.5D Studio Room Camera Stage */}
       <div
         ref={rigRef}
-        className="relative w-full min-h-screen flex items-center justify-center overflow-hidden will-change-transform py-14 sm:py-8"
+        className="relative w-full min-h-screen flex items-center justify-center overflow-hidden will-change-transform pt-8 pb-20 sm:py-10"
       >
         {/* Portal Ambient Vignette Overlay */}
         <div
@@ -526,16 +492,18 @@ export default function HeroDeskSection({
           className="pointer-events-none absolute inset-0 z-[15] bg-[#0B1E3D] opacity-0"
         />
 
-        {/* LAYER 1: Window Sky, Clouds, City Skyline & Palm Leaves */}
+        {/* LAYER 1: Studio Room Left/Right Light Walls + Framed Center Sky Window */}
         <div
           ref={layer1Ref}
           className="absolute inset-0 pointer-events-none z-0"
           aria-hidden="true"
         >
-          <div className="absolute inset-y-0 left-0 w-[45%] bg-[#EEF2F7] border-r-[4px] border-[#111111]" />
-          <div className="absolute inset-y-0 left-[43.5%] w-5 bg-[#FF7A1A] border-x-[3px] border-[#111111]" />
+          {/* Left Studio Wall (#EEF2F7) */}
+          <div className="hidden lg:block absolute inset-y-0 left-0 w-[26%] bg-[#EEF2F7] border-r-[4px] border-[#111111]" />
+          <div className="hidden lg:block absolute inset-y-0 left-[25.3%] w-3 bg-[#FF7A1A] border-x-[2px] border-[#111111]" />
 
-          <div className="absolute inset-y-0 right-0 left-[45%] bg-[#2074D4] overflow-hidden">
+          {/* Center Window Sky & Minimal Horizon Behind Monitor */}
+          <div className="absolute inset-y-0 left-0 right-0 lg:left-[26%] lg:right-[24%] bg-[#2074D4] overflow-hidden">
             <svg
               viewBox="0 0 600 360"
               className="w-full h-full object-cover"
@@ -549,168 +517,193 @@ export default function HeroDeskSection({
                 }
               >
                 <path
-                  d="M70 90 C90 50, 160 50, 185 85 C220 75, 250 105, 235 130 L55 130 C35 115, 45 90, 70 90 Z"
+                  d="M70 80 C90 42, 160 42, 185 75 C220 65, 250 95, 235 120 L55 120 C35 105, 45 80, 70 80 Z"
                   fill="#FFFFFF"
                   stroke="#111111"
                   strokeWidth="3"
                 />
                 <path
-                  d="M340 165 C360 135, 420 135, 440 162 C470 155, 495 180, 480 200 L325 200 C310 185, 320 165, 340 165 Z"
+                  d="M360 125 C380 95, 440 95, 460 122 C490 115, 515 140, 500 160 L345 160 C330 145, 340 125, 360 125 Z"
                   fill="#E2E6EE"
                   stroke="#111111"
                   strokeWidth="3"
                 />
               </g>
-              <g transform="translate(260, 210)">
+              <g transform="translate(260, 215)">
                 <rect x="0" y="35" width="65" height="120" fill="#B8E1FF" stroke="#111111" strokeWidth="3" />
                 <rect x="55" y="10" width="85" height="145" fill="#DDF2FF" stroke="#111111" strokeWidth="3" />
                 <rect x="130" y="25" width="75" height="130" fill="#A6D8FF" stroke="#111111" strokeWidth="3" />
                 <rect x="195" y="0" width="90" height="155" fill="#FFFFFF" stroke="#111111" strokeWidth="3" />
-                <path
-                  d="M70 25V140M90 25V140M110 25V140M215 15V140M240 15V140M265 15V140"
-                  stroke="#111111"
-                  strokeWidth="2"
-                />
-              </g>
-              <g stroke="#111111" strokeWidth="3" fill="#1FD655">
-                <path d="M600 -10 C510 20, 440 60, 390 120 C445 95, 515 70, 600 50 Z" />
-                <path d="M600 10 C520 55, 465 110, 430 175 C480 140, 540 105, 600 80 Z" />
-                <path d="M600 35 C545 90, 505 150, 485 215 C525 175, 565 135, 600 110 Z" />
               </g>
             </svg>
           </div>
+
+          {/* Right Studio Wall (#EEF2F7) */}
+          <div className="hidden lg:block absolute inset-y-0 right-0 w-[24%] bg-[#EEF2F7] border-l-[4px] border-[#111111]" />
+          <div className="hidden lg:block absolute inset-y-0 right-[23.3%] w-3 bg-[#FF7A1A] border-x-[2px] border-[#111111]" />
         </div>
 
-        {/* Bottom Yellow Creator Desk Surface */}
+        {/* Bottom Creator Studio Desk Surface */}
         <div
-          className="absolute bottom-0 left-0 right-0 h-[24%] bg-[#FFC700] border-t-[4px] border-[#111111] z-0"
+          className="absolute bottom-0 left-0 right-0 h-[23%] bg-[#FFC700] border-t-[4px] border-[#111111] z-0"
           aria-hidden="true"
         >
           <div className="w-full h-full flex justify-around">
-            <div className="w-[3px] h-full bg-[#111111]/25 -skew-x-12" />
-            <div className="w-[3px] h-full bg-[#111111]/25 -skew-x-6" />
-            <div className="w-[3px] h-full bg-[#111111]/25 skew-x-6" />
-            <div className="w-[3px] h-full bg-[#111111]/25 skew-x-12" />
+            <div className="w-[3px] h-full bg-[#111111]/20 -skew-x-12" />
+            <div className="w-[3px] h-full bg-[#111111]/20 -skew-x-6" />
+            <div className="w-[3px] h-full bg-[#111111]/20 skew-x-6" />
+            <div className="w-[3px] h-full bg-[#111111]/20 skew-x-12" />
           </div>
         </div>
 
-        {/* LAYER 2: Interactive Wall Calendar, Potted Plant & Stacked Books */}
+        {/* LAYER 2: Interactive Studio Walls & Desk Props (Desktop lg+ so walls stay uncluttered) */}
         <div
           ref={layer2Ref}
-          className="pointer-events-none absolute inset-0 mx-auto w-full max-w-[1280px] z-10 hidden md:block"
+          className="pointer-events-none absolute inset-0 mx-auto w-full max-w-[1440px] z-20 hidden lg:block"
         >
-          {/* Interactive Wall Calendar */}
+          {/* LEFT WALL TOP: Interactive Physics Medal Hanger (100% Original PNG Asset) */}
+          <div className="pointer-events-auto absolute left-[1.2%] xl:left-[1.8%] top-[4%]">
+            <MedalHanger
+              sfxEnabled={sfxEnabled}
+              className="w-[215px] xl:w-[270px]"
+            />
+          </div>
+
+          {/* LEFT WALL LOWER: Interactive Milestone Calendar */}
           <button
             type="button"
             onClick={handleCalendarFlip}
             aria-label={`Flip wall calendar milestone: currently showing ${currentMilestone.title}`}
-            className="pointer-events-auto absolute left-[4%] top-[6%] w-48 bg-[#FFFFFF] border-[3px] border-[#111111] rounded-lg shadow-[6px_6px_0px_#111111] p-3 text-left transition-transform hover:-translate-y-1 active:translate-y-0.5"
+            className="pointer-events-auto absolute left-[2%] xl:left-[2.8%] top-[36%] xl:top-[39%] w-40 xl:w-44 bg-[#FFFFFF] border-[3px] border-[#111111] rounded-lg shadow-[5px_5px_0px_#111111] p-2.5 text-left transition-transform hover:-translate-y-1 active:translate-y-0.5"
           >
-            <div className="flex justify-between px-1 -mt-5 mb-2" aria-hidden="true">
-              {Array.from({ length: 7 }).map((_, idx) => (
+            <div className="flex justify-between px-1 -mt-4 mb-1.5" aria-hidden="true">
+              {Array.from({ length: 6 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="w-2.5 h-5 rounded-full bg-[#D5DBE6] border-2 border-[#111111]"
+                  className="w-2 h-4 rounded-full bg-[#D5DBE6] border-2 border-[#111111]"
                 />
               ))}
             </div>
-            <div className="flex justify-between items-center text-[10px] font-mono-code font-bold text-[#1FD655] mb-0.5">
+            <div className="flex justify-between items-center text-[10px] font-mono-code font-bold text-[#1246B5] mb-0.5">
               <span>{currentMilestone.year}</span>
-              <span>CLICK TO FLIP</span>
+              <span>FLIP</span>
             </div>
-            <div className="font-bungee text-3xl text-[#FF4D38] leading-none tracking-tight mb-1.5">
+            <div className="font-bungee text-2xl text-[#FF4D38] leading-none tracking-tight mb-1">
               {currentMilestone.month}
             </div>
-            <div className="px-2 py-1 bg-[#FFD026] border-2 border-[#111111] rounded font-pixel text-[10px] font-bold text-[#111111]">
+            <div className="px-2 py-1 bg-[#FFD026] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold text-[#111111]">
               {currentMilestone.title}
             </div>
           </button>
 
-          {/* Interactive Potted Leaf Plant */}
+          {/* LEFT DESK SURFACE: Complete Potted Plant sitting on desk */}
           <button
             type="button"
+            ref={leftDeskPropRef}
             onClick={handlePlantRustle}
-            aria-label="Rustle desk plant leaves"
-            style={{ transform: `rotate(${plantRustle}deg)` }}
-            className="pointer-events-auto absolute left-[3%] top-[33%] w-32 h-auto transition-transform duration-300 ease-out"
+            aria-label="Rustle potted desk plant"
+            className="pointer-events-auto absolute left-[3%] xl:left-[4%] bottom-[20%] w-24 xl:w-28 group"
           >
-            <svg viewBox="0 0 140 190" className="w-full h-auto drop-shadow-[4px_4px_0px_#111111]">
-              <path
-                d="M65 95 C20 65, 10 115, 35 145 C55 130, 65 110, 65 95 Z"
-                fill="#1FD655"
-                stroke="#111111"
-                strokeWidth="3"
-              />
-              <path
-                d="M70 85 C95 45, 135 65, 115 110 C95 110, 80 95, 70 85 Z"
-                fill="#1FD655"
-                stroke="#111111"
-                strokeWidth="3"
-              />
-              <path
-                d="M72 45 C45 20, 40 60, 75 72 C105 60, 100 20, 72 45 Z"
-                fill="#FF4D38"
-                stroke="#111111"
-                strokeWidth="3"
-              />
-              <path d="M72 45 L82 28" stroke="#FFD026" strokeWidth="5" strokeLinecap="round" />
-            </svg>
+            <div
+              style={{ transform: `rotate(${plantRustle}deg)`, transformOrigin: 'bottom center' }}
+              className="transition-transform duration-300 ease-out"
+            >
+              <svg viewBox="0 0 130 155" className="w-full h-auto drop-shadow-[4px_4px_0px_#111111]">
+                {/* Leaves */}
+                <path
+                  d="M65 82 C30 55, 22 25, 50 18 C64 38, 65 62, 65 82 Z"
+                  fill="#1FD655"
+                  stroke="#111111"
+                  strokeWidth="3"
+                />
+                <path
+                  d="M66 82 C70 46, 98 22, 114 38 C102 64, 82 76, 66 82 Z"
+                  fill="#1FD655"
+                  stroke="#111111"
+                  strokeWidth="3"
+                />
+                <path
+                  d="M62 84 C40 68, 12 68, 18 92 C38 96, 52 90, 62 84 Z"
+                  fill="#1FD655"
+                  stroke="#111111"
+                  strokeWidth="3"
+                />
+                {/* Center Stems */}
+                <line x1="65" y1="95" x2="65" y2="62" stroke="#111111" strokeWidth="3" />
+                {/* Terracotta Pot Rim & Body sitting cleanly on Desk */}
+                <rect x="30" y="92" width="70" height="14" rx="3" fill="#FF7A1A" stroke="#111111" strokeWidth="3" />
+                <polygon points="36,106 94,106 86,148 44,148" fill="#FF7A1A" stroke="#111111" strokeWidth="3" />
+                <line x1="46" y1="126" x2="84" y2="126" stroke="#111111" strokeWidth="2.5" />
+              </svg>
+            </div>
           </button>
 
-          {/* Interactive Spinning Mini Desk Fan (Right Top Midground) */}
-          <button
-            type="button"
-            onClick={handleFanToggle}
-            aria-label={`Toggle mini desk fan speed: currently ${
-              fanSpeed === 2 ? 'TURBO' : fanSpeed === 1 ? 'LOW' : 'OFF'
-            }`}
-            className="pointer-events-auto absolute right-[4%] top-[8%] flex flex-col items-center group"
+          {/* RIGHT WALL TOP: Interactive Physics Lanyard & IPB KTM (100% Original PNG Asset) */}
+          <div className="pointer-events-auto absolute right-[2%] xl:right-[3%] top-[3%]">
+            <LanyardIPB
+              sfxEnabled={sfxEnabled}
+              className="w-[145px] xl:w-[175px]"
+            />
+          </div>
+
+          {/* RIGHT DESK SURFACE: Mini Desk Fan + Stacked Technical Books */}
+          <div
+            ref={rightDeskPropRef}
+            className="absolute right-[2%] xl:right-[3%] bottom-[20%] flex items-end gap-3"
           >
-            <div className="w-20 h-20 rounded-full bg-[#E2E6EE] border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] flex items-center justify-center relative">
-              <div className="w-16 h-16 rounded-full bg-[#14181F] border-2 border-[#111111] flex items-center justify-center overflow-hidden">
-                <svg
-                  viewBox="0 0 60 60"
-                  style={{
-                    animationDuration: fanSpeed === 2 ? '0.35s' : '1.1s',
-                  }}
-                  className={`w-14 h-14 ${
-                    fanSpeed > 0 && isInView && !ambientMotionPaused
-                      ? 'animate-spin'
-                      : ''
-                  }`}
-                >
-                  <path d="M30 30 C24 10, 36 10, 30 30 Z" fill="#19B5FE" stroke="#111111" strokeWidth="1.5" />
-                  <path d="M30 30 C48 36, 42 46, 30 30 Z" fill="#FFD026" stroke="#111111" strokeWidth="1.5" />
-                  <path d="M30 30 C12 36, 18 46, 30 30 Z" fill="#1FD655" stroke="#111111" strokeWidth="1.5" />
-                  <circle cx="30" cy="30" r="6" fill="#FFFFFF" stroke="#111111" strokeWidth="2" />
-                </svg>
+            <button
+              type="button"
+              onClick={handleFanToggle}
+              aria-label={`Toggle mini desk fan speed: currently ${
+                fanSpeed === 2 ? 'TURBO' : fanSpeed === 1 ? 'LOW' : 'OFF'
+              }`}
+              className="pointer-events-auto flex flex-col items-center group"
+            >
+              <div className="w-16 h-16 rounded-full bg-[#E2E6EE] border-[3px] border-[#111111] shadow-[3px_3px_0px_#111111] flex items-center justify-center relative">
+                <div className="w-12 h-12 rounded-full bg-[#14181F] border-2 border-[#111111] flex items-center justify-center overflow-hidden">
+                  <svg
+                    viewBox="0 0 60 60"
+                    style={{
+                      animationDuration: fanSpeed === 2 ? '0.35s' : '1.1s',
+                    }}
+                    className={`w-10 h-10 ${
+                      fanSpeed > 0 && isInView && !ambientMotionPaused
+                        ? 'animate-spin'
+                        : ''
+                    }`}
+                  >
+                    <path d="M30 30 C24 10, 36 10, 30 30 Z" fill="#19B5FE" stroke="#111111" strokeWidth="1.5" />
+                    <path d="M30 30 C48 36, 42 46, 30 30 Z" fill="#FFD026" stroke="#111111" strokeWidth="1.5" />
+                    <path d="M30 30 C12 36, 18 46, 30 30 Z" fill="#1FD655" stroke="#111111" strokeWidth="1.5" />
+                    <circle cx="30" cy="30" r="6" fill="#FFFFFF" stroke="#111111" strokeWidth="2" />
+                  </svg>
+                </div>
               </div>
-            </div>
-            <div className="w-4 h-3 bg-[#111111]" />
-            <div className="px-2 py-0.5 bg-[#FFD026] border-2 border-[#111111] rounded font-pixel text-[8px] font-bold text-[#111111] shadow-[2px_2px_0px_#111111]">
-              FAN: {fanSpeed === 2 ? 'TURBO' : fanSpeed === 1 ? 'LOW' : 'OFF'}
-            </div>
-          </button>
+              <div className="w-3.5 h-2.5 bg-[#111111]" />
+              <div className="px-2 py-0.5 bg-[#FFD026] border-2 border-[#111111] rounded font-mono-code text-[9px] font-bold text-[#111111] shadow-[2px_2px_0px_#111111]">
+                FAN: {fanSpeed === 2 ? 'TURBO' : fanSpeed === 1 ? 'LOW' : 'OFF'}
+              </div>
+            </button>
 
-          {/* Right Midground Stacked Design Books */}
-          <div className="absolute right-[7%] bottom-[22%] flex items-end gap-1.5" aria-hidden="true">
-            <div className="w-9 h-44 bg-[#E2E6EE] border-[3px] border-[#111111] rounded-t shadow-[4px_4px_0px_#111111] flex flex-col justify-between p-1.5">
-              <div className="w-full h-6 bg-[#111111]" />
-              <span className="font-mono-code text-[9px] font-bold [writing-mode:vertical-rl] rotate-180 mx-auto">
-                UI SYSTEMS
-              </span>
-            </div>
-            <div className="w-10 h-48 bg-[#FF7A1A] border-[3px] border-[#111111] rounded-t shadow-[4px_4px_0px_#111111] flex flex-col justify-between p-1.5">
-              <div className="w-full h-3 bg-[#FFFFFF] border border-[#111111]" />
-              <span className="font-mono-code text-[9px] font-bold text-[#FFFFFF] [writing-mode:vertical-rl] rotate-180 mx-auto">
-                WEB CRAFT
-              </span>
-            </div>
-            <div className="w-10 h-44 bg-[#1FD655] border-[3px] border-[#111111] rounded-t shadow-[4px_4px_0px_#111111] flex flex-col justify-between p-1.5">
-              <div className="w-full h-3 bg-[#FFD026] border border-[#111111]" />
-              <span className="font-mono-code text-[9px] font-bold [writing-mode:vertical-rl] rotate-180 mx-auto">
-                FULL-STACK
-              </span>
+            <div className="flex items-end gap-1" aria-hidden="true">
+              <div className="w-8 h-32 bg-[#E2E6EE] border-[3px] border-[#111111] rounded-t shadow-[3px_3px_0px_#111111] flex flex-col justify-between p-1">
+                <div className="w-full h-4 bg-[#111111]" />
+                <span className="font-mono-code text-[8px] font-bold [writing-mode:vertical-rl] rotate-180 mx-auto">
+                  LARAVEL
+                </span>
+              </div>
+              <div className="w-8 h-36 bg-[#19B5FE] border-[3px] border-[#111111] rounded-t shadow-[3px_3px_0px_#111111] flex flex-col justify-between p-1">
+                <div className="w-full h-3 bg-[#FFD026] border border-[#111111]" />
+                <span className="font-mono-code text-[8px] font-bold text-[#111111] [writing-mode:vertical-rl] rotate-180 mx-auto">
+                  NEXT.JS
+                </span>
+              </div>
+              <div className="w-8 h-32 bg-[#1FD655] border-[3px] border-[#111111] rounded-t shadow-[3px_3px_0px_#111111] flex flex-col justify-between p-1">
+                <div className="w-full h-3 bg-[#FFFFFF] border border-[#111111]" />
+                <span className="font-mono-code text-[8px] font-bold [writing-mode:vertical-rl] rotate-180 mx-auto">
+                  POSTGIS
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -719,7 +712,7 @@ export default function HeroDeskSection({
         <div
           ref={layer3Ref}
           style={{ transformStyle: 'preserve-3d' }}
-          className="relative z-20 w-[94%] max-w-[680px] flex flex-col items-center px-1 sm:px-0"
+          className="relative z-30 w-[94%] max-w-[600px] xl:max-w-[640px] flex flex-col items-center px-1 sm:px-0"
         >
           {/* TOP REMOVABLE ROM CARTRIDGE SLOT */}
           <div className="relative z-10 w-full flex justify-start pl-6 sm:pl-14 -mb-1.5">
@@ -741,25 +734,25 @@ export default function HeroDeskSection({
                   <span className="w-1 h-3 bg-[#111111]/30 rounded-xs" />
                   <span className="w-1 h-3 bg-[#111111]/30 rounded-xs" />
                 </div>
-                <span className="font-pixel text-[10px] sm:text-xs font-bold text-[#111111] tracking-wider">
+                <span className="font-mono-code text-[10px] sm:text-xs font-bold text-[#111111] tracking-wider">
                   {cartridgeInserted ? 'SYAFIQ // ROM-26' : 'EJECTED (CLICK TO INSERT)'}
                 </span>
               </div>
             </button>
           </div>
 
-          {/* UPPER MONITOR CONSOLE BODY (Cool Industrial Slate #E2E6EE) */}
+          {/* UPPER MONITOR CONSOLE BODY */}
           <div className="relative w-full bg-[#E2E6EE] border-[4px] border-[#111111] rounded-2xl sm:rounded-[26px] p-3 sm:p-5 shadow-[6px_6px_0px_#111111] sm:shadow-[12px_12px_0px_#111111]">
-            {/* Dangling Ball-Chain Keychain Charm (Inside safe edge on mobile, hangs right on sm+) */}
+            {/* Dangling Ball-Chain Keychain Charm */}
             <div
               ref={keychainRef}
               aria-hidden="true"
               style={{ transformOrigin: 'top center' }}
-              className="hidden sm:flex flex-col items-center absolute -right-6 top-10 z-30 pointer-events-none"
+              className="hidden sm:flex flex-col items-center absolute -right-5 top-10 z-30 pointer-events-none"
             >
               <div className="w-3 h-3 rounded-full bg-[#D5DBE6] border-2 border-[#111111]" />
               <div className="w-1 h-8 border-x-2 border-dashed border-[#111111] bg-[#D5DBE6]" />
-              <div className="px-1.5 py-2 bg-[#FFD026] border-2 border-[#111111] rounded-md shadow-[2px_2px_0px_#111111] font-pixel text-[8px] font-bold [writing-mode:vertical-rl]">
+              <div className="px-1.5 py-2 bg-[#FFD026] border-2 border-[#111111] rounded-md shadow-[2px_2px_0px_#111111] font-mono-code text-[9px] font-bold [writing-mode:vertical-rl]">
                 IPB 26
               </div>
             </div>
@@ -780,9 +773,8 @@ export default function HeroDeskSection({
               </span>
             </div>
 
-            {/* MAIN MONITOR DECK: CRT Screen (Left) + Hardware Bezel Controls (Right on sm+, Strip on mobile) */}
+            {/* MAIN MONITOR DECK: CRT Screen + Bezel Controls */}
             <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_84px] gap-3 sm:gap-4 items-stretch">
-              {/* LEFT: CRT Glass Screen + LED Matrix Strip */}
               <div className="flex flex-col gap-2 min-w-0">
                 <div
                   ref={crtScreenRef}
@@ -794,7 +786,6 @@ export default function HeroDeskSection({
                     style={{ backgroundColor: phosphor.bg, color: phosphor.text }}
                     className="relative w-full flex-1 border-[2px] border-[#111111] rounded-lg overflow-hidden flex flex-col justify-between p-2.5 sm:p-4 transition-colors duration-200"
                   >
-                    {/* Variable Scanline Overlay */}
                     {scanMode !== 'CRISP' && (
                       <div
                         className={`pointer-events-none absolute inset-0 z-10 ${
@@ -803,7 +794,6 @@ export default function HeroDeskSection({
                       />
                     )}
 
-                    {/* Channel Sync Flash */}
                     {channelFlash && (
                       <div
                         aria-hidden="true"
@@ -811,7 +801,7 @@ export default function HeroDeskSection({
                       />
                     )}
 
-                    {/* 3D CRT PORTAL BREACH TUNNEL OVERLAY (Active during Stage 2 Scroll Dive) */}
+                    {/* 3D CRT PORTAL BREACH TUNNEL OVERLAY */}
                     <div
                       ref={portalTunnelRef}
                       aria-hidden="true"
@@ -825,10 +815,9 @@ export default function HeroDeskSection({
                         ref={portalRing2Ref}
                         className="absolute w-[52%] h-[52%] border-[4px] border-[#FFFFFF] rounded-xl"
                       />
-                      <div className="relative z-10 px-3 py-2 bg-[#111111] text-[#FFD026] border-2 border-[#FFFFFF] rounded font-pixel text-[10px] sm:text-xs font-bold tracking-wider text-center">
-                        MOUNTING WORKSPACE // SYAFIQ_ID.SYS
+                      <div className="relative z-10 px-3 py-2 bg-[#111111] text-[#FFD026] border-2 border-[#FFFFFF] rounded font-mono-code text-[10px] sm:text-xs font-bold tracking-wider text-center">
+                        MOUNTING WORKSPACE // SYAFIQ_OS
                       </div>
-                      {/* Diagonal Glass Specular Reflection Sweep */}
                       <div
                         ref={portalReflectionRef}
                         className="absolute inset-y-0 w-24 bg-white/30 -skew-x-20"
@@ -842,7 +831,7 @@ export default function HeroDeskSection({
                         className="px-2 py-0.5 bg-[#111111]/70 border border-current rounded font-bold truncate"
                       >
                         {!isBooted
-                          ? 'BIOS BOOT SEQUENCE // CRT_85HZ'
+                          ? 'BIOS BOOT // CRT_85HZ'
                           : !cartridgeInserted
                           ? 'ERR_NO_ROM // CARTRIDGE EJECTED'
                           : `CH_${activeChannel + 1} // ${
@@ -850,7 +839,7 @@ export default function HeroDeskSection({
                                 ? 'OS_HOME'
                                 : activeChannel === 1
                                 ? 'FEATURED_BUILDS'
-                                : 'SYS_BENCHMARK'
+                                : 'BENCHMARK'
                             }`}
                       </span>
                       <span className="hidden sm:inline font-bold opacity-85 shrink-0">
@@ -865,16 +854,16 @@ export default function HeroDeskSection({
                     >
                       {!cartridgeInserted ? (
                         <div className="space-y-2.5 max-w-sm">
-                          <div className="font-pixel text-base sm:text-2xl text-[#FF4D38] tracking-wider">
+                          <div className="font-mono-code text-base sm:text-xl font-bold text-[#FF4D38] tracking-wider">
                             NO CARTRIDGE DETECTED
                           </div>
                           <p className="font-mono-code text-[11px] sm:text-xs text-[#FFFFFF]">
-                            Click the orange ROM cartridge on top of the monitor or press CH MODE to reload OS data.
+                            Click the orange ROM cartridge on top of the monitor to reload OS data.
                           </p>
                           <button
                             type="button"
                             onClick={handleCartridgeToggle}
-                            className="brutalist-btn px-3.5 py-2 min-h-[40px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded font-pixel text-[10px] font-bold uppercase"
+                            className="brutalist-btn px-3.5 py-2 min-h-[40px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded font-mono-code text-[11px] font-bold uppercase"
                           >
                             INSERT ROM CARTRIDGE
                           </button>
@@ -882,7 +871,7 @@ export default function HeroDeskSection({
                       ) : !isBooted ? (
                         <>
                           <h1 className="font-pixel text-2xl sm:text-4xl md:text-5xl tracking-wider text-[#FFFFFF] drop-shadow-[3px_3px_0px_#111111] mb-2">
-                            PORTOFOLIO
+                            PORTFOLIO
                           </h1>
                           <div className="w-full max-w-[260px] flex flex-col items-center">
                             <div
@@ -902,16 +891,15 @@ export default function HeroDeskSection({
                                 />
                               ))}
                             </div>
-                            <p className="mt-2 font-pixel text-xs sm:text-sm tracking-widest text-[#FFFFFF]">
-                              LOADING... {progress}%
+                            <p className="mt-2 font-mono-code text-xs sm:text-sm font-bold tracking-widest text-[#FFFFFF]">
+                              BOOTING... {progress}%
                             </p>
                           </div>
                         </>
                       ) : activeChannel === 0 ? (
-                        /* Channel 1: OS HOME */
                         <>
                           <h1 className="font-pixel text-xl sm:text-4xl tracking-wider text-[#FFFFFF] drop-shadow-[3px_3px_0px_#111111] mb-1.5">
-                            <CipherText text="PORTOFOLIO" triggerKey={activeChannel} />
+                            <CipherText text="PORTFOLIO" triggerKey={activeChannel} />
                           </h1>
                           <div className="space-y-2 max-w-md">
                             <p className="font-mono-code text-[10px] sm:text-xs font-bold uppercase tracking-widest opacity-95">
@@ -941,7 +929,7 @@ export default function HeroDeskSection({
                                   soundEngine.playUiTick();
                                   onNavigate('projects');
                                 }}
-                                className="brutalist-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[9px] sm:text-[10px] font-bold uppercase"
+                                className="brutalist-btn inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-mono-code text-[10px] sm:text-xs font-bold uppercase"
                               >
                                 <IconVhsTape className="w-3.5 h-3.5" />
                                 <span>VIEW PROJECTS</span>
@@ -960,7 +948,7 @@ export default function HeroDeskSection({
                                     onNavigate('about');
                                   }
                                 }}
-                                className="brutalist-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] bg-[#FFFFFF] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[9px] sm:text-[10px] font-bold uppercase"
+                                className="brutalist-btn inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] bg-[#FFFFFF] text-[#111111] border-2 border-[#111111] rounded-lg font-mono-code text-[10px] sm:text-xs font-bold uppercase"
                               >
                                 <IconDocument className="w-3.5 h-3.5" />
                                 <span>{profile.cvUrl ? 'OPEN CV' : 'ABOUT ME'}</span>
@@ -969,12 +957,11 @@ export default function HeroDeskSection({
                           </div>
                         </>
                       ) : activeChannel === 1 ? (
-                        /* Channel 2: FEATURED BUILDS TELEMETRY */
                         <div className="w-full max-w-md text-left space-y-2">
                           <div className="flex items-center justify-between border-b border-white/30 pb-1">
                             <span
                               style={{ color: phosphor.accent }}
-                              className="font-pixel text-xs font-bold"
+                              className="font-mono-code text-xs font-bold"
                             >
                               LIVE PRODUCTION BUILDS
                             </span>
@@ -992,7 +979,7 @@ export default function HeroDeskSection({
                                 className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 bg-[#111111]/65 hover:bg-[#FFD026] hover:text-[#111111] border border-white/40 rounded font-mono-code text-[10px] sm:text-xs transition-colors"
                               >
                                 <span className="font-bold truncate">{proj.title}</span>
-                                <span className="shrink-0 font-pixel text-[9px] px-1.5 py-0.5 bg-[#1FD655] text-[#111111] rounded">
+                                <span className="shrink-0 font-mono-code text-[10px] font-bold px-1.5 py-0.5 bg-[#1FD655] text-[#111111] rounded">
                                   {proj.tabCode}
                                 </span>
                               </button>
@@ -1000,39 +987,38 @@ export default function HeroDeskSection({
                           </div>
                         </div>
                       ) : (
-                        /* Channel 3: SYSTEM BENCHMARK */
                         <div className="w-full max-w-md text-left space-y-2">
                           <div className="flex items-center justify-between border-b border-white/30 pb-1">
                             <span
                               style={{ color: phosphor.accent }}
-                              className="font-pixel text-xs font-bold"
+                              className="font-mono-code text-xs font-bold"
                             >
-                              SYSTEM TELEMETRY BENCHMARK
+                              VERIFIED ENGINEERING METRICS
                             </span>
                             <span className="font-mono-code text-[10px]">CHANNEL 03</span>
                           </div>
                           <div className="grid grid-cols-2 gap-2 font-mono-code text-[10px] sm:text-xs">
                             <div className="p-2 bg-[#111111]/60 border border-white/30 rounded">
                               <div className="opacity-75">PAGESPEED SEO</div>
-                              <div style={{ color: phosphor.accent }} className="font-pixel text-sm">
+                              <div style={{ color: phosphor.accent }} className="font-mono-code font-bold text-sm">
                                 100 / 100
                               </div>
                             </div>
                             <div className="p-2 bg-[#111111]/60 border border-white/30 rounded">
                               <div className="opacity-75">TRACEAI TEST</div>
-                              <div style={{ color: phosphor.accent }} className="font-pixel text-sm">
+                              <div style={{ color: phosphor.accent }} className="font-mono-code font-bold text-sm">
                                 99.56%
                               </div>
                             </div>
                             <div className="p-2 bg-[#111111]/60 border border-white/30 rounded">
                               <div className="opacity-75">GIS COVERAGE</div>
-                              <div style={{ color: phosphor.accent }} className="font-pixel text-sm">
+                              <div style={{ color: phosphor.accent }} className="font-mono-code font-bold text-sm">
                                 40 DISTRICTS
                               </div>
                             </div>
                             <div className="p-2 bg-[#111111]/60 border border-white/30 rounded">
                               <div className="opacity-75">CERTIFICATION</div>
-                              <div style={{ color: phosphor.accent }} className="font-pixel text-sm">
+                              <div style={{ color: phosphor.accent }} className="font-mono-code font-bold text-sm">
                                 BNSP 2023
                               </div>
                             </div>
@@ -1042,16 +1028,16 @@ export default function HeroDeskSection({
                     </div>
 
                     {/* Bottom CRT Mini Taskbar */}
-                    <div className="relative z-20 flex items-center justify-between bg-[#D5DBE6] text-[#111111] border-t-2 border-[#111111] -mx-2.5 sm:-mx-4 -mb-2.5 sm:-mb-4 px-2.5 py-1 text-[9px] sm:text-[10px] font-pixel">
+                    <div className="relative z-20 flex items-center justify-between bg-[#D5DBE6] text-[#111111] border-t-2 border-[#111111] -mx-2.5 sm:-mx-4 -mb-2.5 sm:-mb-4 px-2.5 py-1 text-[10px] font-mono-code font-bold">
                       <div className="flex items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#FFFFFF] border border-[#111111] font-bold">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#FFFFFF] border border-[#111111]">
                           <IconWindowFlag className="w-3 h-3" /> Start
                         </span>
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#FFD026] border border-[#111111] font-bold">
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-[#FFD026] border border-[#111111]">
                           <IconMonitor className="w-3 h-3" /> Folio
                         </span>
                       </div>
-                      <span className="font-bold text-[#1246B5] hidden sm:inline">
+                      <span className="text-[#1246B5] hidden sm:inline">
                         SCROLL OR PRESS ENTER OS
                       </span>
                     </div>
@@ -1074,9 +1060,8 @@ export default function HeroDeskSection({
                 </div>
               </div>
 
-              {/* RIGHT BEZEL CONTROLS (Vertical column on sm+, compact horizontal strip on mobile) */}
+              {/* RIGHT BEZEL CONTROLS */}
               <div className="bg-[#D5DBE6] border-[3px] border-[#111111] rounded-xl p-2 sm:py-3 flex sm:flex-col items-center justify-between gap-2">
-                {/* Rotary Scan/Tune Dial */}
                 <button
                   type="button"
                   onClick={handleKnobTurn}
@@ -1092,7 +1077,6 @@ export default function HeroDeskSection({
                   </span>
                 </button>
 
-                {/* 7 Speaker Grille Vents (React visually to SFX pulses) */}
                 <div
                   className="flex sm:flex-col gap-1 flex-1 justify-center items-center w-full px-1"
                   aria-hidden="true"
@@ -1111,7 +1095,6 @@ export default function HeroDeskSection({
                   ))}
                 </div>
 
-                {/* Round Cyan Hardware Audio Toggle Button */}
                 <button
                   type="button"
                   onClick={handleHardwareAudioToggle}
@@ -1151,10 +1134,10 @@ export default function HeroDeskSection({
               </div>
 
               <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="px-2 py-0.5 bg-[#FFD026] border-2 border-[#111111] font-bungee text-[9px] sm:text-[10px]">
+                <span className="px-2 py-0.5 bg-[#FFD026] border-2 border-[#111111] font-mono-code font-bold text-[10px]">
                   {profile.deskTapeTop}
                 </span>
-                <span className="hidden xs:inline-block px-2 py-0.5 bg-[#1FD655] border-2 border-[#111111] font-bungee text-[9px] sm:text-[10px]">
+                <span className="hidden xs:inline-block px-2 py-0.5 bg-[#1FD655] border-2 border-[#111111] font-mono-code font-bold text-[10px]">
                   {profile.deskTapeBottom}
                 </span>
               </div>
@@ -1178,7 +1161,7 @@ export default function HeroDeskSection({
               </div>
             </div>
 
-            {/* Interactive Sticky Note (Safely inside mobile bounds) */}
+            {/* Interactive Sticky Note */}
             <button
               type="button"
               onClick={() => {
@@ -1187,7 +1170,7 @@ export default function HeroDeskSection({
               }}
               aria-pressed={stickyActive}
               aria-label="Interactive desk sticky note: click to toggle internship availability status"
-              className={`hidden sm:block absolute -right-5 -bottom-6 z-30 w-28 min-h-[84px] p-2 bg-[#FF85B3] border-[3px] border-[#111111] shadow-[5px_5px_0px_#111111] transition-transform duration-200 ${
+              className={`hidden sm:block absolute -right-4 -bottom-5 z-30 w-28 min-h-[82px] p-2 bg-[#FF85B3] border-[3px] border-[#111111] shadow-[5px_5px_0px_#111111] transition-transform duration-200 ${
                 stickyActive
                   ? '-rotate-2 -translate-y-1.5 bg-[#1FD655]'
                   : 'rotate-4 hover:rotate-1 hover:-translate-y-1'
@@ -1203,39 +1186,36 @@ export default function HeroDeskSection({
             </button>
           </div>
 
-          {/* ODAMA-STYLE ANGLED MECHANICAL KEYCAP DECK (3 Big Physical Keys) */}
+          {/* ODAMA-STYLE ANGLED MECHANICAL KEYCAP DECK */}
           <div className="w-[95%] bg-[#CBD2DF] border-x-[4px] border-b-[4px] border-[#111111] rounded-b-2xl px-3 sm:px-6 pt-3 pb-4 shadow-[6px_6px_0px_#111111] sm:shadow-[10px_10px_0px_#111111]">
             <div className="grid grid-cols-12 gap-2.5 sm:gap-4 items-center">
-              {/* Keycap 1: Cyan CH MODE */}
               <button
                 type="button"
                 onClick={handleChannelKey}
                 aria-label="Cycle CRT monitor screen channel"
-                className={`col-span-4 min-h-[48px] sm:min-h-[54px] bg-[#19B5FE] text-[#111111] border-[3px] border-[#111111] rounded-xl font-pixel text-[10px] sm:text-xs font-bold uppercase hardware-keycap ${
+                className={`col-span-4 min-h-[48px] sm:min-h-[54px] bg-[#19B5FE] text-[#111111] border-[3px] border-[#111111] rounded-xl font-mono-code text-xs sm:text-sm font-bold uppercase hardware-keycap ${
                   pressedKey === 'ch' ? 'hardware-keycap-pressed' : ''
                 }`}
               >
                 CH MODE
               </button>
 
-              {/* Keycap 2: Wide Yellow ENTER OS */}
               <button
                 type="button"
                 onClick={handleEnterPortalKey}
                 aria-label="Enter the OS workspace inside the CRT screen"
-                className={`col-span-4 min-h-[48px] sm:min-h-[54px] bg-[#FFD026] text-[#111111] border-[3px] border-[#111111] rounded-xl font-pixel text-[10px] sm:text-xs font-bold uppercase hardware-keycap ${
+                className={`col-span-4 min-h-[48px] sm:min-h-[54px] bg-[#FFD026] text-[#111111] border-[3px] border-[#111111] rounded-xl font-mono-code text-xs sm:text-sm font-bold uppercase hardware-keycap ${
                   pressedKey === 'enter' ? 'hardware-keycap-pressed' : ''
                 }`}
               >
                 ENTER OS
               </button>
 
-              {/* Keycap 3: Red CRT FX */}
               <button
                 type="button"
                 onClick={handleCrtFxKey}
                 aria-label="Trigger CRT degauss magnetic shake and switch phosphor tint"
-                className={`col-span-4 min-h-[48px] sm:min-h-[54px] bg-[#FF4D38] text-[#FFFFFF] border-[3px] border-[#111111] rounded-xl font-pixel text-[10px] sm:text-xs font-bold uppercase hardware-keycap ${
+                className={`col-span-4 min-h-[48px] sm:min-h-[54px] bg-[#FF4D38] text-[#FFFFFF] border-[3px] border-[#111111] rounded-xl font-mono-code text-xs sm:text-sm font-bold uppercase hardware-keycap ${
                   pressedKey === 'fx' ? 'hardware-keycap-pressed' : ''
                 }`}
               >
@@ -1243,104 +1223,6 @@ export default function HeroDeskSection({
               </button>
             </div>
           </div>
-        </div>
-
-        {/* LAYER 4: Interactive Foreground Props (FIJI Bottle + Coca-Copy Soda Can) */}
-        <div
-          ref={layer4Ref}
-          className="pointer-events-none absolute inset-x-0 bottom-[4%] mx-auto w-full max-w-[1200px] hidden lg:flex items-end justify-between px-8 z-30"
-        >
-          {/* Clickable FIJI Bottle */}
-          <button
-            type="button"
-            ref={fijiPropRef}
-            onClick={handleFijiClick}
-            aria-label="Tilt water inside FIJI bottle prop"
-            className="pointer-events-auto flex items-end gap-2 group transition-transform hover:-translate-y-1"
-          >
-            <div className="w-20 h-12 bg-[#1FD655] border-[3px] border-[#111111] rounded shadow-[4px_4px_0px_#111111] flex flex-col justify-center items-center p-1 -rotate-6">
-              <span className="font-pixel text-[8px] font-bold bg-[#FFFFFF] px-1 border border-[#111111]">
-                MINT.JS
-              </span>
-            </div>
-
-            <svg viewBox="0 0 110 230" className="w-24 h-auto drop-shadow-[6px_6px_0px_#111111]">
-              <rect x="36" y="6" width="38" height="18" rx="3" fill="#19B5FE" stroke="#111111" strokeWidth="3" />
-              <path
-                d="M28 24 H82 L96 55 V208 C96 216, 89 222, 80 222 H30 C21 222, 14 216, 14 208 V55 Z"
-                fill="#DDF2FF"
-                stroke="#111111"
-                strokeWidth="3.5"
-              />
-              <g
-                style={{
-                  transform: `rotate(${waterTilt}deg)`,
-                  transformOrigin: '55px 140px',
-                  transition: 'transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1)',
-                }}
-              >
-                <rect x="18" y="72" width="74" height="142" rx="6" fill="#89CFF0" />
-              </g>
-              <rect x="22" y="86" width="66" height="82" fill="#19B5FE" stroke="#111111" strokeWidth="2.5" />
-              <text
-                x="55"
-                y="128"
-                textAnchor="middle"
-                fill="#FFFFFF"
-                stroke="#111111"
-                strokeWidth="1.2"
-                fontFamily="Bungee, sans-serif"
-                fontSize="22"
-              >
-                FIJI
-              </text>
-              <circle cx="70" cy="152" r="9" fill="#FF85B3" stroke="#111111" strokeWidth="2" />
-              <circle cx="70" cy="152" r="3" fill="#FFD026" />
-            </svg>
-          </button>
-
-          {/* Clickable Coca-Copy Soda Can with Fizz Bubbles */}
-          <button
-            type="button"
-            ref={sodaPropRef}
-            onClick={handleSodaClick}
-            aria-label="Open Coca-Copy soda can prop for fizz effect"
-            className="pointer-events-auto relative group transition-transform hover:-translate-y-1"
-          >
-            {sodaBubbles && (
-              <div
-                aria-hidden="true"
-                className="absolute -top-10 left-1/2 -translate-x-1/2 flex gap-1.5"
-              >
-                <span className="w-2.5 h-2.5 bg-[#FFD026] border border-[#111111] rounded-xs animate-bounce" />
-                <span className="w-3 h-3 bg-[#FFFFFF] border border-[#111111] rounded-xs animate-bounce" />
-                <span className="w-2 h-2 bg-[#19B5FE] border border-[#111111] rounded-xs animate-bounce" />
-              </div>
-            )}
-            <svg viewBox="0 0 120 200" className="w-24 h-auto drop-shadow-[6px_6px_0px_#111111]">
-              <ellipse cx="60" cy="20" rx="42" ry="10" fill="#D5DBE6" stroke="#111111" strokeWidth="3" />
-              <path
-                d="M18 20 V174 C18 184, 36 192, 60 192 C84 192, 102 184, 102 174 V20 Z"
-                fill="#FF4D38"
-                stroke="#111111"
-                strokeWidth="3.5"
-              />
-              <ellipse cx="60" cy="20" rx="42" ry="10" fill="#E2E6EE" stroke="#111111" strokeWidth="3" />
-              <path d="M78 32 C66 75, 88 125, 74 182" stroke="#FFFFFF" strokeWidth="6" fill="none" />
-              <text
-                x="56"
-                y="112"
-                textAnchor="middle"
-                fill="#FFFFFF"
-                fontFamily="Caveat, cursive"
-                fontWeight="700"
-                fontSize="28"
-                transform="rotate(-82 56 112)"
-              >
-                Coca-Copy
-              </text>
-            </svg>
-          </button>
         </div>
       </div>
     </section>

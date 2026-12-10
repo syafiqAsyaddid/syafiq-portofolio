@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
+import MedalHanger from '../MedalHanger';
+import LanyardIPB from '../LanyardIPB';
 import {
   IconTimeline,
   IconVhsTape,
@@ -26,7 +28,6 @@ const STRING_CONNECTIONS = [
   { id: 'conn-13', from: 'edu-4', to: 'exp-6', label: 'Martial Arts Discipline to PATRIOT Leadership' },
 ];
 
-// Spatial placement order across the desktop corkboard so all 9 cards read clearly from afar
 const BOARD_LAYOUT_META = {
   'exp-1': { pinColor: '#FF4D38', tilt: 'lg:-rotate-2', offset: 'lg:mt-0' },
   'exp-2': { pinColor: '#1FD655', tilt: 'lg:rotate-1', offset: 'lg:mt-4' },
@@ -56,16 +57,15 @@ function sampleBezierPoint(x0, y0, cx, cy, x1, y1, t) {
 export default function ExperienceSection({
   experience = [],
   education = [],
+  sfxEnabled = true,
   onNavigate,
   onInspectProject,
-  onUnlockSecret,
   ambientMotionPaused = false,
 }) {
   const sectionRef = useRef(null);
   const boardRef = useRef(null);
   const boardZoomLayerRef = useRef(null);
   const loupeRef = useRef(null);
-  const lampRef = useRef(null);
   const travelerBeadRef = useRef(null);
   const isInView = useInViewport(sectionRef, 0.06);
   const cardRefs = useRef({});
@@ -112,7 +112,7 @@ export default function ExperienceSection({
     return orderedIds.map((id) => mapById[id]).filter(Boolean);
   }, [experience, education]);
 
-  const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'work' | 'education'
+  const [activeFilter, setActiveFilter] = useState('all');
   const [hoveredId, setHoveredId] = useState(null);
   const [zoomedId, setZoomedId] = useState(null);
   const [boardHoverActive, setBoardHoverActive] = useState(false);
@@ -134,7 +134,6 @@ export default function ExperienceSection({
 
   const zoomedItem = allItems.find((item) => item.id === zoomedId) || null;
 
-  // Escape key closes magnifying glass focus
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape' && zoomedIdRef.current) {
@@ -146,7 +145,7 @@ export default function ExperienceSection({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // GSAP Camera Pan & Zoom toward the clicked evidence card inside the corkboard
+  // GSAP Camera Pan & Zoom toward clicked pin on desktop (>= 768px)
   useEffect(() => {
     const zoomLayer = boardZoomLayerRef.current;
     const boardEl = boardRef.current;
@@ -174,7 +173,6 @@ export default function ExperienceSection({
     const currentX = gsap.getProperty(zoomLayer, 'x') || 0;
     const currentY = gsap.getProperty(zoomLayer, 'y') || 0;
 
-    // Normalize card center back to unzoomed board coordinates
     const boardCenterX = boardRect.left + boardRect.width / 2;
     const boardCenterY = boardRect.top + boardRect.height / 2;
     const cardCenterX = cardRect.left + cardRect.width / 2;
@@ -183,9 +181,9 @@ export default function ExperienceSection({
     const rawOffsetX = (cardCenterX - boardCenterX - currentX) / currentScale;
     const rawOffsetY = (cardCenterY - boardCenterY - currentY) / currentScale;
 
-    const targetScale = 1.78;
-    const targetX = Math.max(-boardRect.width * 0.42, Math.min(boardRect.width * 0.42, -rawOffsetX * targetScale));
-    const targetY = Math.max(-boardRect.height * 0.42, Math.min(boardRect.height * 0.42, -rawOffsetY * targetScale));
+    const targetScale = 1.72;
+    const targetX = Math.max(-boardRect.width * 0.4, Math.min(boardRect.width * 0.4, -rawOffsetX * targetScale));
+    const targetY = Math.max(-boardRect.height * 0.4, Math.min(boardRect.height * 0.4, -rawOffsetY * targetScale));
 
     gsap.to(zoomLayer, {
       scale: targetScale,
@@ -210,10 +208,6 @@ export default function ExperienceSection({
 
       if (ambientActive) {
         ambientTime += dt;
-        if (lampRef.current) {
-          const swing = Math.sin(ambientTime * 1.45) * 4.5;
-          lampRef.current.style.transform = `translateX(-50%) rotate(${swing.toFixed(2)}deg)`;
-        }
       }
 
       const zoomLayer = boardZoomLayerRef.current;
@@ -264,7 +258,7 @@ export default function ExperienceSection({
           mainEl.style.display = 'block';
 
           const dist = Math.hypot(end.x - start.x, end.y - start.y);
-          const sag = Math.min(48, Math.max(18, dist * 0.14));
+          const sag = Math.min(46, Math.max(18, dist * 0.14));
           const baseCx = (start.x + end.x) / 2;
           const baseCy = (start.y + end.y) / 2 + sag;
 
@@ -295,7 +289,6 @@ export default function ExperienceSection({
               phys.touched = 18;
               setPluckedConnLabel(conn.label);
               soundEngine.playStringPluck(Math.max(0.7, Math.min(1.45, 280 / Math.max(120, dist))));
-              onUnlockSecret?.('cord_pluck');
             }
           }
 
@@ -345,7 +338,6 @@ export default function ExperienceSection({
         mouse.vx *= 0.6;
         mouse.vy *= 0.6;
 
-        // Autonomous Signal Clue Traveler sliding along red investigation cords
         if (travelerBeadRef.current) {
           if (ambientActive && !zoomedIdRef.current) {
             const totalCycle = STRING_CONNECTIONS.length;
@@ -358,7 +350,7 @@ export default function ExperienceSection({
 
             if (start && end) {
               const dist = Math.hypot(end.x - start.x, end.y - start.y);
-              const sag = Math.min(48, Math.max(18, dist * 0.14));
+              const sag = Math.min(46, Math.max(18, dist * 0.14));
               const phys = stringPhysicsRef.current[conn.id];
               const pt = sampleBezierPoint(
                 start.x,
@@ -386,7 +378,7 @@ export default function ExperienceSection({
 
     rafId = requestAnimationFrame(updateFrame);
     return () => cancelAnimationFrame(rafId);
-  }, [onUnlockSecret]);
+  }, []);
 
   // 60fps Detective Magnifying Glass Loupe Follower
   const loupePosSetters = useRef({ xTo: null, yTo: null });
@@ -473,18 +465,54 @@ export default function ExperienceSection({
       id="experience"
       ref={sectionRef}
       aria-labelledby="experience-heading"
-      className="relative bg-blueprint-grid border-b-[4px] border-[#111111] py-16 sm:py-24 overflow-x-clip"
+      className="relative bg-[#EEF2F7] border-b-[4px] border-[#111111] overflow-x-clip"
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-6">
-        {/* Rectangular OS Header + Filter Controls (No pills wrapping heading) */}
+      {/* ACT 3 TRANSITION BRIDGE: Exiting the OS Screen onto the Physical Studio Wall */}
+      <div className="bg-[#E2E6EE] border-b-[4px] border-[#111111] px-4 sm:px-8 py-3">
+        <div className="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-mono-code text-xs font-bold text-[#111111]">
+            <span className="w-2.5 h-2.5 rounded-xs bg-[#FF7A1A] border border-[#111111]" aria-hidden="true" />
+            <span>EXITING SCREEN // STUDIO WALL ARCHIVE</span>
+          </div>
+          <span className="font-mono-code text-[11px] font-bold text-[#1246B5]">
+            CREDENTIALS, MEDALS &amp; CAREER PINBOARD
+          </span>
+        </div>
+      </div>
+
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-14 sm:py-20 space-y-8">
+        {/* Mobile & Tablet Interactive Studio Shelf (renders MedalHanger & LanyardIPB on screens < 1024px) */}
+        <div className="lg:hidden grid grid-cols-1 sm:grid-cols-2 gap-11 sm:gap-6 items-center justify-items-center bg-[#FFFFFF] border-[3px] border-[#111111] rounded-2xl p-5 pt-6 pb-6 shadow-[5px_5px_0px_#111111]">
+          <div className="flex flex-col items-center gap-2 w-full">
+            <span className="px-2.5 py-0.5 bg-[#FFD026] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold uppercase">
+              TAEKWONDO MEDAL RACK (SWIPE / DRAG)
+            </span>
+            <MedalHanger
+              sfxEnabled={sfxEnabled}
+              className="w-full max-w-[330px]"
+            />
+          </div>
+
+          <div className="flex flex-col items-center gap-2 w-full">
+            <span className="px-2.5 py-0.5 bg-[#19B5FE] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold uppercase">
+              IPB STUDENT LANYARD (SWIPE / TAP)
+            </span>
+            <LanyardIPB
+              sfxEnabled={sfxEnabled}
+              className="w-[170px]"
+            />
+          </div>
+        </div>
+
+        {/* Corkboard Header & Filter Bar */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="inline-flex items-center gap-3 px-4 sm:px-5 py-3 bg-[#1FD655] border-[3px] border-[#111111] rounded-xl shadow-[5px_5px_0px_#111111] self-start">
+          <div className="inline-flex items-center gap-3 px-4 sm:px-5 py-3 bg-[#FFD026] border-[3px] border-[#111111] rounded-xl shadow-[5px_5px_0px_#111111] self-start">
             <IconTimeline className="w-5 h-5 shrink-0" />
             <h2
               id="experience-heading"
               className="font-heading text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight"
             >
-              Experience &amp; Education (Investigation Board)
+              Experience &amp; Education
             </h2>
           </div>
 
@@ -504,7 +532,7 @@ export default function ExperienceSection({
                     setActiveFilter(tab.id);
                   }}
                   aria-pressed={activeFilter === tab.id}
-                  className={`px-3 py-2 min-h-[44px] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase shadow-[3px_3px_0px_#111111] ${
+                  className={`px-3 py-2 min-h-[44px] border-2 border-[#111111] rounded-lg font-mono-code text-[11px] font-bold uppercase shadow-[3px_3px_0px_#111111] ${
                     activeFilter === tab.id
                       ? 'bg-[#FFD026] text-[#111111]'
                       : 'bg-[#FFFFFF] text-[#111111] hover:bg-[#E2E6EE]'
@@ -519,7 +547,7 @@ export default function ExperienceSection({
               <button
                 type="button"
                 onClick={handleZoomOut}
-                className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-[#FF4D38] text-[#FFFFFF] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-[#FF4D38] text-[#FFFFFF] border-2 border-[#111111] rounded-lg font-mono-code text-[11px] font-bold uppercase"
               >
                 <IconReboot className="w-3.5 h-3.5" />
                 <span>ZOOM OUT BOARD</span>
@@ -528,7 +556,7 @@ export default function ExperienceSection({
               <button
                 type="button"
                 onClick={() => handleStepFocusPin(1)}
-                className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-[#19B5FE] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] bg-[#19B5FE] text-[#111111] border-2 border-[#111111] rounded-lg font-mono-code text-[11px] font-bold uppercase"
               >
                 <IconMagnifier className="w-3.5 h-3.5" />
                 <span>INSPECT NEXT PIN</span>
@@ -537,16 +565,21 @@ export default function ExperienceSection({
           </div>
         </div>
 
-        {/* WALNUT WOOD FRAME + WARM CORKBOARD */}
+        {/* WALNUT WOOD FRAME + WARM CORKBOARD MOUNTED ON STUDIO WALL */}
         <div className="bg-[#5C3A1E] border-[4px] border-[#111111] rounded-2xl sm:rounded-3xl p-2.5 sm:p-4 shadow-[6px_6px_0px_#111111] sm:shadow-[12px_12px_0px_#111111]">
           {/* Detective Status Strip */}
           <div className="bg-[#14181F] text-[#FFFFFF] border-[3px] border-[#111111] rounded-xl px-3.5 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <IconMagnifier className="w-4 h-4 shrink-0" />
-              <span className="font-pixel text-[10px] sm:text-xs text-[#FFD026] truncate">
-                {zoomedItem
-                  ? `OPTICAL LENS FOCUS // ${zoomedItem.boardTitle}`
-                  : 'HOVER WITH MAGNIFIER OR CLICK ANY CARD TO ZOOM IN'}
+              <span className="font-mono-code text-[11px] sm:text-xs font-bold text-[#FFD026]">
+                <span className="sm:hidden">
+                  {zoomedItem ? `FOCUS // ${zoomedItem.boardTitle}` : 'TAP ANY PIN TO INSPECT'}
+                </span>
+                <span className="hidden sm:inline">
+                  {zoomedItem
+                    ? `OPTICAL LENS FOCUS // ${zoomedItem.boardTitle}`
+                    : 'HOVER WITH MAGNIFIER OR CLICK ANY PIN TO ZOOM IN'}
+                </span>
               </span>
             </div>
 
@@ -578,19 +611,7 @@ export default function ExperienceSection({
               !zoomedItem && boardHoverActive ? 'md:cursor-none' : ''
             }`}
           >
-            {/* Swinging Overhead Detective Lamp */}
-            <div
-              ref={lampRef}
-              aria-hidden="true"
-              style={{ transformOrigin: 'top center', transform: 'translateX(-50%)' }}
-              className="pointer-events-none hidden md:flex flex-col items-center absolute top-0 left-1/2 z-25"
-            >
-              <div className="w-1 h-4 bg-[#111111]" />
-              <div className="w-14 h-5 bg-[#14181F] border-2 border-[#111111] rounded-t-full flex items-end justify-center">
-                <span className="w-6 h-1.5 bg-[#FFD026] rounded-b-full -mb-1" />
-              </div>
-            </div>
-            {/* Clue Sticky Notes (Desktop Atmosphere matching Reference Image 2) */}
+            {/* Clue Sticky Notes */}
             {activeFilter === 'all' &&
               !zoomedItem &&
               CLUE_STICKY_NOTES.map((note) => (
@@ -604,12 +625,11 @@ export default function ExperienceSection({
                 </div>
               ))}
 
-            {/* ZOOMABLE BOARD LAYER (Pans & Zooms toward clicked card) */}
+            {/* ZOOMABLE BOARD LAYER */}
             <div
               ref={boardZoomLayerRef}
               className="relative w-full will-change-transform origin-center"
             >
-              {/* Spatial Macro Grid: All 10 Cards Visible & Readable From Afar */}
               <div
                 className={`relative z-20 grid grid-cols-1 sm:grid-cols-2 ${
                   activeFilter === 'all' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
@@ -644,7 +664,6 @@ export default function ExperienceSection({
                           : 'shadow-[5px_5px_0px_#111111] hover:z-30'
                       }`}
                     >
-                      {/* Push-Pin Target Anchor on Top Center */}
                       <span
                         ref={(el) => {
                           pinRefs.current[item.id] = el;
@@ -656,21 +675,19 @@ export default function ExperienceSection({
                         <span className="w-1.5 h-1.5 rounded-full bg-[#FFFFFF]" />
                       </span>
 
-                      {/* High-Contrast Top Stamp Bar */}
                       <div
                         className={`px-3 py-1.5 pr-9 border-b-[2.5px] border-[#111111] flex items-center justify-between gap-2 ${
                           isEducation ? 'bg-[#19B5FE]' : 'bg-[#FFD026]'
                         }`}
                       >
-                        <span className="px-1.5 py-0.5 bg-[#111111] text-[#FFFFFF] font-pixel text-[9px] font-bold">
+                        <span className="px-1.5 py-0.5 bg-[#111111] text-[#FFFFFF] font-mono-code text-[10px] font-bold">
                           {item.yearKey}
                         </span>
-                        <span className="font-pixel text-[9px] font-bold text-[#111111] uppercase">
+                        <span className="font-mono-code text-[10px] font-bold text-[#111111] uppercase">
                           {item.type}
                         </span>
                       </div>
 
-                      {/* Macro Evidence Body (Clear from afar!) */}
                       <div className="p-3.5 space-y-1.5">
                         <h3 className="font-bungee text-sm sm:text-base text-[#111111] leading-tight tracking-wide">
                           {item.boardTitle}
@@ -680,8 +697,7 @@ export default function ExperienceSection({
                         </p>
                       </div>
 
-                      {/* Bottom Inspection Cue */}
-                      <div className="bg-[#EEF2F7] border-t-2 border-[#111111] px-3 py-1.5 flex items-center justify-between font-pixel text-[9px] font-bold text-[#1246B5]">
+                      <div className="bg-[#EEF2F7] border-t-2 border-[#111111] px-3 py-1.5 flex items-center justify-between font-mono-code text-[10px] font-bold text-[#1246B5]">
                         <span>ZOOM IN TO READ</span>
                         <IconMagnifier className="w-3.5 h-3.5" />
                       </div>
@@ -690,7 +706,7 @@ export default function ExperienceSection({
                 })}
               </div>
 
-              {/* 60FPS ELASTIC RED STRING LAYER (Behind cards at z-10 so cords never obscure card text) */}
+              {/* Elastic Red String Layer */}
               <svg
                 className="pointer-events-none absolute inset-0 w-full h-full z-10"
                 aria-hidden="true"
@@ -729,7 +745,7 @@ export default function ExperienceSection({
                 ))}
               </svg>
 
-              {/* PUSH-PIN HEADS OVERLAY (Above cards at z-30) */}
+              {/* Push-Pin Heads Overlay */}
               <svg
                 className="pointer-events-none absolute inset-0 w-full h-full z-30"
                 aria-hidden="true"
@@ -745,7 +761,6 @@ export default function ExperienceSection({
                     <circle cx="-2" cy="-2" r="2.2" fill="#FFFFFF" />
                   </g>
                 ))}
-                {/* Autonomous Signal Clue Bead traveling along red cords */}
                 <circle
                   ref={travelerBeadRef}
                   r="5.5"
@@ -757,7 +772,7 @@ export default function ExperienceSection({
               </svg>
             </div>
 
-            {/* CUSTOM DETECTIVE MAGNIFYING GLASS LOUPE (Hover Follower on Desktop & Tablet) */}
+            {/* CUSTOM DETECTIVE MAGNIFYING GLASS LOUPE */}
             <div
               ref={loupeRef}
               aria-hidden="true"
@@ -766,22 +781,19 @@ export default function ExperienceSection({
               }`}
             >
               <div className="relative">
-                {/* Circular Magnifying Glass Rim */}
                 <div className="w-24 h-24 rounded-full border-[5px] border-[#111111] ring-3 ring-[#FFD026] bg-[#FFFFFF]/10 backdrop-brightness-110 shadow-[6px_6px_0px_rgba(17,17,17,0.45)] flex items-center justify-center overflow-hidden relative">
-                  {/* Glass Diagonal Glare */}
                   <div className="absolute -top-3 -left-3 w-12 h-24 bg-white/30 rotate-25" />
                   {hoveredId && (
-                    <span className="relative z-10 px-1.5 py-0.5 bg-[#FFD026] border border-[#111111] rounded font-pixel text-[8px] font-bold text-[#111111]">
+                    <span className="relative z-10 px-1.5 py-0.5 bg-[#FFD026] border border-[#111111] rounded font-mono-code text-[9px] font-bold text-[#111111]">
                       CLICK
                     </span>
                   )}
                 </div>
-                {/* Wooden & Brass Magnifier Handle */}
                 <div className="absolute -bottom-6 -right-5 w-4 h-10 bg-[#111111] border-2 border-[#FFD026] rounded-full -rotate-45 shadow-[2px_2px_0px_#111111]" />
               </div>
             </div>
 
-            {/* CRISP 1:1 OPTICAL MAGNIFYING LENS CASE FILE INSPECTOR (Portaled to document.body so ancestor will-change-transform never shifts fixed positioning) */}
+            {/* CRISP 1:1 CASE FILE INSPECTOR (Portaled to document.body) */}
             {zoomedItem &&
               typeof document !== 'undefined' &&
               createPortal(
@@ -790,13 +802,12 @@ export default function ExperienceSection({
                   aria-modal="true"
                   aria-label={`Detailed case file for ${zoomedItem.boardTitle}`}
                   onClick={handleZoomOut}
-                  className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-[#111111]/65"
+                  className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 bg-[#111111]/65"
                 >
                   <div
                     onClick={(e) => e.stopPropagation()}
-                    className="w-full max-w-2xl bg-[#FFFFFF] border-[4px] border-[#111111] rounded-2xl shadow-[8px_8px_0px_#111111] overflow-hidden max-h-[82vh] flex flex-col"
+                    className="w-full max-w-2xl bg-[#FFFFFF] border-[4px] border-[#111111] rounded-2xl shadow-[8px_8px_0px_#111111] overflow-hidden max-h-[84vh] flex flex-col"
                   >
-                    {/* Optical Magnifier Header */}
                     <div
                       className={`border-b-[3px] border-[#111111] px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 ${
                         zoomedItem.category === 'education' ? 'bg-[#19B5FE]' : 'bg-[#FFD026]'
@@ -804,21 +815,20 @@ export default function ExperienceSection({
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <IconMagnifier className="w-4 h-4 shrink-0" />
-                        <span className="font-pixel text-[10px] sm:text-xs font-bold text-[#111111] truncate">
+                        <span className="font-mono-code text-xs font-bold text-[#111111] truncate">
                           FOCUS // {zoomedItem.boardTitle} ({zoomedItem.yearKey})
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={handleZoomOut}
-                        className="px-2.5 sm:px-3 py-1.5 min-h-[38px] bg-[#FF4D38] text-[#FFFFFF] border-2 border-[#111111] rounded font-pixel text-[9px] sm:text-[10px] font-bold uppercase whitespace-nowrap shrink-0 hover:bg-[#111111]"
+                        className="px-3 py-1.5 min-h-[38px] bg-[#FF4D38] text-[#FFFFFF] border-2 border-[#111111] rounded font-mono-code text-[11px] font-bold uppercase whitespace-nowrap shrink-0 hover:bg-[#111111]"
                       >
                         <span className="hidden sm:inline">ZOOM OUT (ESC)</span>
                         <span className="sm:hidden">CLOSE</span>
                       </button>
                     </div>
 
-                    {/* Scrollable Case Details */}
                     <div className="p-4 sm:p-6 space-y-4 overflow-y-auto">
                       <div>
                         <h3 className="font-heading text-lg sm:text-2xl font-extrabold text-[#111111] leading-snug">
@@ -862,20 +872,19 @@ export default function ExperienceSection({
                       </div>
                     </div>
 
-                    {/* Bottom Pin Tracing Bar */}
                     <div className="bg-[#D5DBE6] border-t-[3px] border-[#111111] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => handleStepFocusPin(-1)}
-                          className="brutalist-btn px-3 py-1.5 min-h-[40px] bg-[#FFFFFF] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                          className="brutalist-btn px-3 py-1.5 min-h-[40px] bg-[#FFFFFF] text-[#111111] border-2 border-[#111111] rounded-lg font-mono-code text-[11px] font-bold uppercase"
                         >
                           PREV PIN
                         </button>
                         <button
                           type="button"
                           onClick={() => handleStepFocusPin(1)}
-                          className="brutalist-btn px-3 py-1.5 min-h-[40px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                          className="brutalist-btn px-3 py-1.5 min-h-[40px] bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-mono-code text-[11px] font-bold uppercase"
                         >
                           NEXT PIN
                         </button>
@@ -894,7 +903,7 @@ export default function ExperienceSection({
                               onNavigate?.('projects');
                             }
                           }}
-                          className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                          className="brutalist-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[40px] bg-[#1FD655] text-[#111111] border-2 border-[#111111] rounded-lg font-mono-code text-[11px] font-bold uppercase"
                         >
                           <IconVhsTape className="w-3.5 h-3.5" />
                           <span>{zoomedItem.relatedProjectLabel || 'OPEN PROJECT'}</span>
@@ -910,7 +919,7 @@ export default function ExperienceSection({
 
         {/* Section Handwritten Sub-Note */}
         <div className="flex justify-end">
-          <div className="font-script text-2xl sm:text-3xl font-bold text-[#FFD026] drop-shadow-[3px_3px_0px_#111111]">
+          <div className="font-script text-2xl sm:text-3xl font-bold text-[#1246B5]">
             <HandwrittenText text="Follow the red strings across every verified milestone." />
           </div>
         </div>

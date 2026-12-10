@@ -5,22 +5,6 @@
 export const portfolioData = {
   meta: {
     systemVersion: 'SYAFIQ FATHINAS // v2026',
-    designRead:
-      'Personal full-stack web development portfolio for Syafiq Fathinas Syaddid, styled as a Cool Industrial Hardware Retro OS and Pop-Art Creator Desk, dial ENERGY 3 / RHYTHM 3 / MOTION 3.',
-    decisionsLog: {
-      color:
-        'Cobalt blueprint (#2074D4), cool hardware slate (#E2E6EE), and crisp white (#FFFFFF) anchor the Odama-style desktop console while high-contrast pop-art accents separate interactive states.',
-      layout:
-        'Progresses from a tactile 2.5D hardware monitor desk through a 3D CRT portal breach into an internal OS workspace and detective pinboard so projects and CV records read as inspectable system files.',
-      typography:
-        'Silkscreen and Bungee handle retro OS chrome, Bricolage Grotesque drives editorial hierarchy, Caveat adds handwritten desk notes, and Inter plus JetBrains Mono keep body copy legible.',
-      spacing:
-        'Generous grid padding frames heavy 3px ink borders and responsive hard shadows without crowding adjacent views or overflowing mobile screens.',
-      cards:
-        '3px solid #111111 borders with directional hard shadows establish physical hardware and paper elevation across the OS while avoiding repetitive card grids.',
-      illustrations:
-        'Layered custom SVGs power the Odama hardware console, interactive desk props, animated portrait backdrops, VHS rack, and detective corkboard with zero raster blur.',
-    },
   },
 
   profile: {
@@ -43,7 +27,7 @@ export const portfolioData = {
       height: 577,
       alt: 'Portrait photo of Syafiq Fathinas Syaddid wearing glasses and a navy button-up shirt',
     },
-    cvUrl: 'https://docs.google.com/document/d/1QqgI33I-a3uXlYWSwP97mb1qy9dBAuLJLEo105Rv0B8/edit',
+    cvUrl: 'https://docs.google.com/document/d/1QqgI33I-a3uXlYWSwP97mb1qy9dBAuLJLEo105Rv0B8/preview',
     greeting: 'Hello!',
     bioParagraphs: [
       'Applied Bachelor (D4) Software Engineering Technology student at IPB University (GPA 3.16/4.00, BSI Scholarship Inspirasi Awardee) and BNSP-certified Junior Web Programmer based in Bogor, West Java, Indonesia.',
@@ -90,11 +74,9 @@ export const portfolioData = {
     {
       id: 'FullStack_CMS.exe',
       title: 'Full-Stack Web & Automation',
-      bg: '#E2E6EE',
-      headerBg: '#FFD026',
       tag: 'LARAVEL / PHP / REACT / NEXT.JS',
-      demoType: 'cms',
-      demoLabel: 'SIMULATE CMS BENCHMARK',
+      relatedProjectId: 'project-03',
+      relatedProjectLabel: 'Inspect Asrama Ekasari',
       description:
         'Building custom PHP and Laravel backends, role-based portals, and React or Next.js applications backed by MySQL and PostgreSQL.',
       deliverables: [
@@ -106,11 +88,9 @@ export const portfolioData = {
     {
       id: 'Vision_AI.exe',
       title: 'AI & Full-Stack Web Integration',
-      bg: '#FFD026',
-      headerBg: '#1FD655',
       tag: 'FASTAPI / PYTORCH / REACT / VITE',
-      demoType: 'vision',
-      demoLabel: 'RUN TRACEAI SCAN TEST',
+      relatedProjectId: 'project-02',
+      relatedProjectLabel: 'Inspect TraceAI Detector',
       description:
         'Connecting PyTorch computer vision models and FastAPI inference endpoints to responsive React and Tailwind CSS interfaces.',
       deliverables: [
@@ -122,27 +102,23 @@ export const portfolioData = {
     {
       id: 'PostGIS_Map.exe',
       title: 'Interactive Maps & Geospatial Web',
-      bg: '#FF7A1A',
-      headerBg: '#FFFFFF',
       tag: 'POSTGIS / LEAFLET.JS / LARAVEL',
-      demoType: 'postgis',
-      demoLabel: 'PING 40-DISTRICT MAP',
+      relatedProjectId: 'project-04',
+      relatedProjectLabel: 'Inspect School GIS',
       description:
         'Building interactive Leaflet.js maps supported by PostgreSQL/PostGIS spatial queries, GeoJSON boundary checks, and dynamic API sync.',
       deliverables: [
         'PostgreSQL/PostGIS spatial queries & GIST indexes',
         '40-district GeoJSON maps with dynamic API sync',
-        'Live GPS fleet & radius/category filters',
+        'GeoJSON boundary & GPS radius/category filters',
       ],
     },
     {
       id: 'SEO_Analytics.exe',
       title: 'Technical SEO & Conversion Analytics',
-      bg: '#19B5FE',
-      headerBg: '#FFD026',
       tag: 'GTAG.JS / GA4 / GOOGLE ADS / META PIXEL',
-      demoType: 'analytics',
-      demoLabel: 'TRIGGER GTAG EVENT',
+      relatedProjectId: 'project-01',
+      relatedProjectLabel: "Inspect D'Cool Build",
       description:
         'Optimizing live websites for 99-100/100 PageSpeed Performance and SEO while wiring direct gtag.js conversion tracking across ad campaigns.',
       deliverables: [
@@ -158,48 +134,66 @@ export const portfolioData = {
       {
         name: 'Laravel, PHP & CodeIgniter',
         category: 'Custom CMS, RBAC, DomPDF & Excel Batch',
-        level: 'Core Stack',
-        barWidth: '90%',
-        color: '#FF4D38',
+        level: '3 Shipped Builds',
+        projectsUsed: [
+          { label: 'Asrama Ekasari', projectId: 'project-03' },
+          { label: 'School-GIS', projectId: 'project-04' },
+          { label: 'Bogor-Map', projectId: 'project-05' },
+        ],
+        color: '#FFD026',
         code: 'PH',
       },
       {
         name: 'React, Next.js & Vite',
         category: 'TypeScript, JavaScript (ES6+), Tailwind CSS, Alpine.js',
-        level: 'Core Stack',
-        barWidth: '88%',
+        level: '3 Shipped Builds',
+        projectsUsed: [
+          { label: "D'Cool Web", projectId: 'project-01' },
+          { label: 'TraceAI', projectId: 'project-02' },
+          { label: 'Bogor-Map', projectId: 'project-05' },
+        ],
         color: '#19B5FE',
         code: 'NX',
       },
       {
         name: 'FastAPI, Python & PyTorch',
         category: 'ML Inference APIs, EfficientNet-B0, Grad-CAM',
-        level: 'AI & API',
-        barWidth: '82%',
+        level: 'AI Pipeline',
+        projectsUsed: [{ label: 'TraceAI (99.56% Acc)', projectId: 'project-02' }],
         color: '#FF7A1A',
         code: 'PY',
       },
       {
         name: 'PostgreSQL (PostGIS) & MySQL',
-        category: 'Spatial GIST Indexes, MongoDB & Firebase RTDB',
-        level: 'Databases',
-        barWidth: '86%',
+        category: 'Spatial GIST Indexes & Relational Schema',
+        level: '2 DB Engines',
+        projectsUsed: [
+          { label: 'Bogor-Map (PostGIS)', projectId: 'project-05' },
+          { label: 'School-GIS (MySQL)', projectId: 'project-04' },
+        ],
         color: '#FF85B3',
         code: 'DB',
       },
       {
         name: 'Node.js (Express) & Leaflet.js',
-        category: 'REST APIs, GeoJSON Maps & Live GPS',
-        level: 'GIS & API',
-        barWidth: '84%',
+        category: 'REST APIs, GeoJSON Polygons & Spatial Maps',
+        level: '2 GIS Apps',
+        projectsUsed: [
+          { label: 'School-GIS (40 Districts)', projectId: 'project-04' },
+          { label: 'Bogor-Map (99 Spots)', projectId: 'project-05' },
+        ],
         color: '#1FD655',
         code: 'GS',
       },
       {
         name: 'Technical SEO & Web Analytics',
         category: 'gtag.js, Google Ads, GA4, Meta Pixel, JSON-LD',
-        level: 'Growth',
-        barWidth: '88%',
+        level: '100 / 100 SEO',
+        projectsUsed: [
+          { label: "D'Cool Web", projectId: 'project-01' },
+          { label: 'Asrama Ekasari', projectId: 'project-03' },
+          { label: 'Schoter Portal', projectId: 'project-06' },
+        ],
         color: '#FFD026',
         code: 'SE',
       },
@@ -260,13 +254,13 @@ export const portfolioData = {
       tabCode: 'DCOOL',
       number: 'DC',
       vhsTitle: 'D COOL TECHNICAL SERVICE',
-      vhsSubtitle: 'NEXT.JS, TYPESCRIPT, GTAG.JS & SEO | OCT 2026 - PRESENT',
+      vhsSubtitle: 'NEXT.JS, TYPESCRIPT, GTAG.JS & SEO | NOV 2026 - PRESENT',
       spineBg: '#FFD026',
       spineAccent: '#FF4D38',
       folderTabColor: '#1FD655',
       badge: "FREELANCE WORK // D'COOL TECHNICAL SERVICE",
       title: "D'Cool Technical Service Website",
-      categoryYear: "Freelance Web Developer | Oct 2026 - Present",
+      categoryYear: "Freelance Web Developer | Nov 2026 - Present",
       logoText: 'DC',
       logoColors: ['#FFD026', '#FF4D38', '#19B5FE', '#FFFFFF'],
       techStack: ['TypeScript', 'React', 'Next.js', 'gtag.js', 'Google Ads', 'GA4', 'Meta Pixel'],
@@ -280,7 +274,7 @@ export const portfolioData = {
       roleContext: {
         role: 'Freelance Web Developer',
         organization: "D'Cool Technical Service",
-        period: 'Oct 2026 - Present',
+        period: 'Nov 2026 - Present',
       },
       metrics: [
         { label: 'Desktop / Mobile Perf', value: '99 / 90' },
@@ -549,11 +543,11 @@ export const portfolioData = {
       techStack: ['Laravel', 'React', 'PostgreSQL', 'PostGIS', 'Leaflet.js', 'Sanctum', 'Google OAuth'],
       challengeSolution:
         'Built an interactive geospatial tourism catalog for 99 active Bogor City destinations across 5 categories using Laravel, React, PostgreSQL/PostGIS (5 spatial SQL query types, 2 GIST migrations, 37 REST API routes), and Leaflet.js, and authored 13 technical and QA Markdown documents covering 38 test scenarios.',
-      liveUrl: '',
+      liveUrl: 'https://sabah.freepage.cc/',
       repoUrl: '',
       desktopImage: '/projects/bogor-map-desktop.webp',
       mobileImage: '/projects/bogor-map-mobile.webp',
-      previewUrlLabel: 'bogor-tourism-map // laravel-postgis',
+      previewUrlLabel: 'sabah.freepage.cc',
       roleContext: {
         role: 'Web Developer & Technical Writer',
         organization: 'Bogor City Tourism Platform',
@@ -616,11 +610,11 @@ export const portfolioData = {
       techStack: ['Responsive Web Portal', 'Automated Deadline Tracking', 'Vercel Analytics'],
       challengeSolution:
         'Designed and deployed a centralized scholarship portal for Kesmah BEM KM IPB University serving 500+ visitors and 30 curated scholarship listings with automated deadline status tracking and Vercel Analytics.',
-      liveUrl: '',
+      liveUrl: 'https://sayangkm.vercel.app/',
       repoUrl: '',
       desktopImage: '/projects/schoter-desktop.webp',
       mobileImage: '/projects/schoter-mobile.webp',
-      previewUrlLabel: 'schoter-kesmah-ipb // vercel',
+      previewUrlLabel: 'sayangkm.vercel.app',
       roleContext: {
         role: 'Web Developer',
         organization: 'Kesmah BEM KM IPB University',
@@ -670,7 +664,7 @@ export const portfolioData = {
     {
       id: 'exp-1',
       yearKey: '2026-NOW',
-      period: 'Oct 2026 - Present',
+      period: 'Nov 2026 - Present',
       boardTitle: "D'COOL WEB",
       boardTagline: 'Freelance Web Dev | 99/100 Perf & gtag.js',
       role: 'Freelance Web Developer',

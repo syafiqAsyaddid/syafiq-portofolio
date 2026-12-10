@@ -3,7 +3,6 @@ import {
   IconWindowFlag,
   IconMonitor,
   IconUserCard,
-  IconModules,
   IconControlSliders,
   IconVhsTape,
   IconTimeline,
@@ -11,37 +10,27 @@ import {
   IconReboot,
   IconSpeakerOn,
   IconSpeakerMute,
-  IconCheck,
+  IconDocument,
 } from './RetroIcons';
 import { soundEngine } from '../../utils/soundEngine';
 
 const NAV_ITEMS = [
   { id: 'desk', label: 'Desk', href: '#desk', Icon: IconMonitor },
   { id: 'about', label: 'About', href: '#about', Icon: IconUserCard },
-  { id: 'services', label: 'Services', href: '#services', Icon: IconModules },
-  { id: 'skills', label: 'Skills', href: '#skills', Icon: IconControlSliders },
   { id: 'projects', label: 'Projects', href: '#projects', Icon: IconVhsTape },
+  { id: 'skills', label: 'Skills', href: '#skills', Icon: IconControlSliders },
   { id: 'experience', label: 'Experience', href: '#experience', Icon: IconTimeline },
   { id: 'contact', label: 'Contact', href: '#contact', Icon: IconMail },
-];
-
-export const SECRET_CATALOG = [
-  { id: 'cartridge', label: 'Eject/Insert Monitor ROM Cartridge' },
-  { id: 'crt_fx', label: 'Trigger Monitor CRT Degauss FX' },
-  { id: 'soda_can', label: 'Pop Coca-Copy Soda Can' },
-  { id: 'calendar', label: 'Flip Desk Wall Calendar Milestones' },
-  { id: 'photo_bg', label: 'Switch Portrait Animated Backdrop' },
-  { id: 'service_demo', label: 'Run Service Console Benchmark' },
-  { id: 'cord_pluck', label: 'Pluck Detective Board Red Cord' },
 ];
 
 export default function RetroTaskbar({
   activeSection = 'desk',
   isBooted = true,
+  cvUrl = '',
   availability = 'OPEN FOR INTERNSHIP',
-  unlockedSecrets = [],
+  ambientMotionPaused = false,
+  onToggleAmbientMotion,
   onNavigate,
-  onOpenSpecsModal,
 }) {
   const [clock, setClock] = useState('');
   const [startOpen, setStartOpen] = useState(false);
@@ -106,13 +95,13 @@ export default function RetroTaskbar({
             className="absolute bottom-full left-2 mb-2 w-[calc(100vw-1rem)] max-w-80 bg-[#D5DBE6] border-[3px] border-[#111111] shadow-[8px_8px_0px_#111111] flex overflow-hidden max-h-[75vh]"
           >
             <div className="w-9 bg-[#1246B5] text-[#FFFFFF] flex items-end justify-center py-3 border-r-[2px] border-[#111111] shrink-0">
-              <span className="font-pixel text-xs tracking-widest uppercase [writing-mode:vertical-rl] rotate-180">
-                RETRO_OS v26
+              <span className="font-mono-code text-[11px] font-bold tracking-widest uppercase [writing-mode:vertical-rl] rotate-180">
+                SYAFIQ_OS v26
               </span>
             </div>
             <div className="flex-1 p-2 space-y-1 overflow-y-auto">
               <div className="px-2 py-1 text-[11px] font-mono-code font-bold text-[#111111]/75 border-b border-[#111111]/20">
-                SYSTEM SHORTCUTS
+                NAVIGATION
               </div>
               {NAV_ITEMS.map(({ id, label, href, Icon }) => (
                 <a
@@ -127,53 +116,41 @@ export default function RetroTaskbar({
                   className="flex items-center gap-2.5 px-2.5 py-2 min-h-[42px] rounded text-xs font-heading font-bold text-[#111111] hover:bg-[#FFD026] border border-transparent hover:border-[#111111]"
                 >
                   <Icon className="w-4 h-4 shrink-0" />
-                  <span>Open {label}</span>
+                  <span>{label}</span>
                 </a>
               ))}
 
-              {/* Interactive Secrets Checklist */}
-              <div className="border-t-2 border-[#111111] pt-2 mt-2">
-                <div className="px-2 pb-1 flex items-center justify-between text-[10px] font-pixel font-bold text-[#1246B5]">
-                  <span>INTERACTIVE SECRETS</span>
-                  <span>
-                    {unlockedSecrets.length}/{SECRET_CATALOG.length}
-                  </span>
-                </div>
-                <ul className="space-y-1 px-1">
-                  {SECRET_CATALOG.map((sec) => {
-                    const found = unlockedSecrets.includes(sec.id);
-                    return (
-                      <li
-                        key={sec.id}
-                        className={`flex items-center gap-2 px-2 py-1 rounded text-[10px] font-mono-code font-bold ${
-                          found ? 'bg-[#1FD655] text-[#111111]' : 'bg-[#EEF2F7] text-[#111111]/65'
-                        }`}
-                      >
-                        {found ? (
-                          <IconCheck className="w-3 h-3 shrink-0" />
-                        ) : (
-                          <span className="w-3 h-3 border border-[#111111] bg-[#FFFFFF] inline-block shrink-0" />
-                        )}
-                        <span className="truncate">{sec.label}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+              <div className="border-t-2 border-[#111111] pt-1.5 mt-1.5 space-y-1">
+                {cvUrl && (
+                  <a
+                    href={cvUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={() => {
+                      soundEngine.playUiTick();
+                      setStartOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-2.5 py-2 min-h-[42px] rounded text-left text-xs font-heading font-bold text-[#111111] bg-[#FFFFFF] hover:bg-[#1FD655] border border-[#111111]"
+                  >
+                    <IconDocument className="w-4 h-4 shrink-0" />
+                    <span>Open Resume / CV (Docs)</span>
+                  </a>
+                )}
 
-              <div className="border-t-2 border-[#111111] pt-1 mt-1 space-y-1">
                 <button
                   type="button"
                   onClick={() => {
                     soundEngine.playUiTick();
-                    setStartOpen(false);
-                    onOpenSpecsModal?.();
+                    onToggleAmbientMotion?.();
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 min-h-[42px] rounded text-left text-xs font-heading font-bold text-[#111111] hover:bg-[#1FD655] border border-transparent hover:border-[#111111]"
+                  className="w-full flex items-center justify-between gap-2 px-2.5 py-2 min-h-[42px] rounded text-left text-xs font-heading font-bold text-[#111111] hover:bg-[#FFD026] border border-transparent hover:border-[#111111]"
                 >
-                  <IconModules className="w-4 h-4 shrink-0" />
-                  <span>System Architecture &amp; Rationale</span>
+                  <span>Ambient Motion</span>
+                  <span className="font-mono-code text-[10px] px-1.5 py-0.5 bg-[#111111] text-[#FFFFFF] rounded">
+                    {ambientMotionPaused ? 'PAUSED' : 'ON'}
+                  </span>
                 </button>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -184,7 +161,7 @@ export default function RetroTaskbar({
                   className="w-full flex items-center gap-2.5 px-2.5 py-2 min-h-[42px] rounded text-left text-xs font-heading font-bold text-[#111111] hover:bg-[#FF4D38] hover:text-[#FFFFFF] border border-transparent hover:border-[#111111]"
                 >
                   <IconReboot className="w-4 h-4 shrink-0" />
-                  <span>Reboot to Top CRT</span>
+                  <span>Reboot to Top Desk</span>
                 </button>
               </div>
             </div>
@@ -202,7 +179,7 @@ export default function RetroTaskbar({
               }}
               aria-expanded={startOpen}
               aria-haspopup="dialog"
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[42px] font-pixel text-[10px] sm:text-xs font-bold uppercase shrink-0 ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[42px] font-mono-code text-[11px] sm:text-xs font-bold uppercase shrink-0 ${
                 startOpen ? 'retro-bevel-active bg-[#FFD026]' : 'retro-bevel hover:bg-[#FFD026]'
               }`}
             >
@@ -214,7 +191,7 @@ export default function RetroTaskbar({
 
             {NAV_ITEMS.map(({ id, label, href, Icon }) => {
               const isActive = activeSection === id;
-              const hideOnNarrowMobile = id === 'services' || id === 'skills';
+              const hideOnNarrowMobile = id === 'skills';
               return (
                 <a
                   key={id}
@@ -241,18 +218,37 @@ export default function RetroTaskbar({
             })}
           </div>
 
-          {/* System Status Tray: Secrets Counter + Sound Toggle + Live Clock */}
+          {/* System Status Tray: Direct CV + Motion Toggle + Sound Toggle + Live Clock */}
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {cvUrl && (
+              <a
+                href={cvUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => soundEngine.playUiTick()}
+                aria-label="Open Resume / CV"
+                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 min-h-[42px] bg-[#FFD026] border-2 border-[#111111] font-mono-code text-[11px] font-bold text-[#111111] hover:bg-[#1FD655]"
+              >
+                <IconDocument className="w-3.5 h-3.5 shrink-0" />
+                <span>CV</span>
+              </a>
+            )}
+
             <button
               type="button"
               onClick={() => {
                 soundEngine.playUiTick();
-                setStartOpen(true);
+                onToggleAmbientMotion?.();
               }}
-              aria-label={`Interactive secrets found: ${unlockedSecrets.length} of ${SECRET_CATALOG.length}`}
-              className="hidden sm:flex items-center gap-1.5 px-2 py-1.5 min-h-[42px] bg-[#FFD026] border-2 border-[#111111] text-[10px] font-pixel font-bold text-[#111111] hover:bg-[#1FD655]"
+              aria-pressed={ambientMotionPaused}
+              aria-label={ambientMotionPaused ? 'Resume ambient animations' : 'Pause ambient animations'}
+              className={`hidden md:flex items-center gap-1 px-2.5 py-1.5 min-h-[42px] border-2 border-[#111111] font-mono-code text-[10px] font-bold uppercase ${
+                ambientMotionPaused
+                  ? 'bg-[#FFD026] text-[#111111]'
+                  : 'bg-[#EEF2F7] text-[#111111] hover:bg-[#FFFFFF]'
+              }`}
             >
-              <span>SECRETS: {unlockedSecrets.length}/{SECRET_CATALOG.length}</span>
+              <span>{ambientMotionPaused ? 'MOTION OFF' : 'MOTION ON'}</span>
             </button>
 
             <button
@@ -260,7 +256,7 @@ export default function RetroTaskbar({
               onClick={() => soundEngine.toggleMute()}
               aria-pressed={!isMuted}
               aria-label={isMuted ? 'Unmute system sound effects' : 'Mute system sound effects'}
-              className={`flex items-center gap-1.5 px-2 py-1.5 min-h-[42px] border-2 border-[#111111] text-[10px] font-pixel font-bold text-[#111111] ${
+              className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 min-h-[42px] border-2 border-[#111111] font-mono-code text-[10px] sm:text-[11px] font-bold text-[#111111] ${
                 isMuted ? 'bg-[#EEF2F7]' : 'bg-[#19B5FE] hover:bg-[#FFD026]'
               }`}
             >
@@ -269,7 +265,7 @@ export default function RetroTaskbar({
               ) : (
                 <IconSpeakerOn className="w-4 h-4 shrink-0" />
               )}
-              <span className="hidden lg:inline">{isMuted ? 'MUTE' : 'SFX ON'}</span>
+              <span className="hidden lg:inline">{isMuted ? 'SFX OFF' : 'SFX ON'}</span>
             </button>
 
             <a
@@ -279,7 +275,7 @@ export default function RetroTaskbar({
                 soundEngine.playUiTick();
                 onNavigate('contact');
               }}
-              className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 min-h-[42px] bg-[#EEF2F7] border-2 border-[#111111] text-[11px] font-mono-code font-bold text-[#111111] hover:bg-[#1FD655]"
+              className="hidden xl:flex items-center gap-2 px-2.5 py-1.5 min-h-[42px] bg-[#1FD655] border-2 border-[#111111] text-[11px] font-mono-code font-bold text-[#111111] hover:bg-[#FFD026]"
             >
               <span>{availability}</span>
             </a>

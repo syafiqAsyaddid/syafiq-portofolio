@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import BrutalistCard from '../ui/BrutalistCard';
 import MarqueeBanner from '../ui/MarqueeBanner';
-import { IconCopy, IconCheck } from '../ui/RetroIcons';
+import { IconCopy, IconCheck, IconDocument, IconVhsTape } from '../ui/RetroIcons';
 import {
   HandwrittenText,
   HighlightMarker,
@@ -15,12 +15,8 @@ const BACKDROP_MODES = ['SUNBURST', 'RADAR', 'HALFTONE'];
 
 export default function AboutSection({
   profile,
-  experience,
-  education,
-  skills,
   scrollVelocityRef,
   onNavigate,
-  onUnlockSecret,
   ambientMotionPaused = false,
 }) {
   const sectionRef = useRef(null);
@@ -113,7 +109,6 @@ export default function AboutSection({
     soundEngine.playUiTick();
     setBackdropMode(mode);
     setBackdropPaused(false);
-    onUnlockSecret?.('photo_bg');
   };
 
   return (
@@ -134,7 +129,7 @@ export default function AboutSection({
 
       <div className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-10 sm:pt-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
-          {/* LEFT COLUMN (4 cols): Animated Multi-Layer Portrait ID + CONTACT Window */}
+          {/* LEFT COLUMN (4 cols): Animated Multi-Layer Portrait ID + Quick Contact Links */}
           <div className="lg:col-span-4 flex flex-col gap-6 min-w-0">
             <BrutalistCard
               bg="bg-[#E2E6EE]"
@@ -147,7 +142,6 @@ export default function AboutSection({
                 onMouseLeave={() => setBgParallax({ x: 0, y: 0 })}
                 className="relative w-full aspect-[4/4.6] bg-[#1246B5] overflow-hidden border-b-[3px] border-[#111111] flex items-end justify-center"
               >
-                {/* Layer 1 & 2: Animated Vector Backdrop Behind Cutout */}
                 <div
                   style={{
                     transform: `translate3d(${bgParallax.x}px, ${bgParallax.y}px, 0) scale(1.12)`,
@@ -214,7 +208,7 @@ export default function AboutSection({
                   )}
                 </div>
 
-                {/* Foreground Cutout Portrait (Moves opposite subtly for 3D depth) */}
+                {/* Foreground Cutout Portrait */}
                 <img
                   src={profile.photo.src}
                   alt={profile.photo.alt}
@@ -238,7 +232,7 @@ export default function AboutSection({
                       type="button"
                       onClick={() => handleSelectBackdrop(mode)}
                       aria-pressed={backdropMode === mode}
-                      className={`px-2 py-1 min-h-[34px] border-2 border-[#111111] rounded font-pixel text-[9px] font-bold uppercase ${
+                      className={`px-2 py-1 min-h-[34px] border-2 border-[#111111] rounded font-mono-code text-[10px] font-bold uppercase ${
                         backdropMode === mode
                           ? 'bg-[#FFD026] text-[#111111]'
                           : 'bg-[#FFFFFF] text-[#111111] hover:bg-[#EEF2F7]'
@@ -255,7 +249,7 @@ export default function AboutSection({
                     setBackdropPaused((p) => !p);
                   }}
                   aria-pressed={backdropPaused}
-                  className="px-2 py-1 min-h-[34px] border-2 border-[#111111] rounded bg-[#111111] text-[#FFFFFF] font-pixel text-[9px] font-bold uppercase hover:bg-[#FF4D38]"
+                  className="px-2 py-1 min-h-[34px] border-2 border-[#111111] rounded bg-[#111111] text-[#FFFFFF] font-mono-code text-[10px] font-bold uppercase hover:bg-[#FF4D38]"
                 >
                   {backdropPaused ? 'PLAY' : 'PAUSE'}
                 </button>
@@ -297,12 +291,12 @@ export default function AboutSection({
 
               {!contactMinimized && (
                 <div className="p-3.5 space-y-2.5 text-xs font-mono-code">
-                  <div className="flex items-center justify-between gap-2 p-2 bg-[#FFFFFF] border-2 border-[#111111] rounded-lg">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2 bg-[#FFFFFF] border-2 border-[#111111] rounded-lg">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="px-1.5 py-0.5 bg-[#FFD026] border border-[#111111] font-bold shrink-0">
                         @
                       </span>
-                      <span className="truncate font-bold text-[#111111]">
+                      <span className="break-all sm:truncate font-bold text-[11px] text-[#111111]">
                         {profile.contact.email}
                       </span>
                     </div>
@@ -332,7 +326,7 @@ export default function AboutSection({
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => soundEngine.playUiTick()}
-                      className="flex items-center justify-between p-2 min-h-[44px] bg-[#FFFFFF] border-2 border-[#111111] rounded-lg font-bold text-[#111111] hover:bg-[#FFD026]"
+                      className="flex items-center justify-between gap-2 p-2 min-h-[44px] bg-[#FFFFFF] border-2 border-[#111111] rounded-lg font-bold text-[#111111] hover:bg-[#FFD026]"
                     >
                       <span className="flex items-center gap-2 min-w-0">
                         <span className="px-1.5 py-0.5 bg-[#FF85B3] border border-[#111111] shrink-0">
@@ -342,7 +336,7 @@ export default function AboutSection({
                           WhatsApp ({profile.contact.phoneDisplay})
                         </span>
                       </span>
-                      <span className="font-pixel text-[9px] text-[#1246B5] shrink-0">OPEN</span>
+                      <span className="font-mono-code text-[10px] font-bold text-[#1246B5] shrink-0">OPEN</span>
                     </a>
 
                     <a
@@ -350,15 +344,15 @@ export default function AboutSection({
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => soundEngine.playUiTick()}
-                      className="flex items-center justify-between p-2 min-h-[44px] bg-[#FFFFFF] border-2 border-[#111111] rounded-lg font-bold text-[#111111] hover:bg-[#FFD026]"
+                      className="flex items-center justify-between gap-2 p-2 min-h-[44px] bg-[#FFFFFF] border-2 border-[#111111] rounded-lg font-bold text-[#111111] hover:bg-[#FFD026]"
                     >
                       <span className="flex items-center gap-2">
                         <span className="px-1.5 py-0.5 bg-[#19B5FE] border border-[#111111]">
                           IN
                         </span>
-                        <span>LinkedIn Network</span>
+                        <span>LinkedIn Profile</span>
                       </span>
-                      <span className="font-pixel text-[9px] text-[#1246B5] shrink-0">OPEN</span>
+                      <span className="font-mono-code text-[10px] font-bold text-[#1246B5] shrink-0">OPEN</span>
                     </a>
 
                     <a
@@ -366,7 +360,7 @@ export default function AboutSection({
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => soundEngine.playUiTick()}
-                      className="flex items-center justify-between p-2 min-h-[44px] bg-[#FFFFFF] border-2 border-[#111111] rounded-lg font-bold text-[#111111] hover:bg-[#FFD026]"
+                      className="flex items-center justify-between gap-2 p-2 min-h-[44px] bg-[#FFFFFF] border-2 border-[#111111] rounded-lg font-bold text-[#111111] hover:bg-[#FFD026]"
                     >
                       <span className="flex items-center gap-2">
                         <span className="px-1.5 py-0.5 bg-[#1FD655] border border-[#111111]">
@@ -374,33 +368,15 @@ export default function AboutSection({
                         </span>
                         <span>GitHub Repositories</span>
                       </span>
-                      <span className="font-pixel text-[9px] text-[#1246B5] shrink-0">OPEN</span>
+                      <span className="font-mono-code text-[10px] font-bold text-[#1246B5] shrink-0">OPEN</span>
                     </a>
-
-                    {profile.cvUrl && (
-                      <a
-                        href={profile.cvUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => soundEngine.playUiTick()}
-                        className="flex items-center justify-between p-2 min-h-[44px] bg-[#FFFFFF] border-2 border-[#111111] rounded-lg font-bold text-[#111111] hover:bg-[#FFD026]"
-                      >
-                        <span className="flex items-center gap-2">
-                          <span className="px-1.5 py-0.5 bg-[#FFD026] border border-[#111111]">
-                            CV
-                          </span>
-                          <span>Latest CV (Google Docs)</span>
-                        </span>
-                        <span className="font-pixel text-[9px] text-[#1246B5] shrink-0">DOCS</span>
-                      </a>
-                    )}
                   </div>
                 </div>
               )}
             </div>
           </div>
 
-          {/* RIGHT COLUMN (8 cols): Handwritten Greeting + Unified Architectural OS Dossier Sheet */}
+          {/* RIGHT COLUMN (8 cols): Streamlined Recruiter Dossier (No repeated Roles/Stack lists) */}
           <div className="lg:col-span-8 space-y-6 min-w-0">
             <div>
               <h2
@@ -411,7 +387,6 @@ export default function AboutSection({
               </h2>
             </div>
 
-            {/* Unified Architectural OS Dossier Sheet (Replaces nested cards-in-cards & 3-card rows) */}
             <div className="bg-[#FFFFFF] border-[3px] border-[#111111] rounded-2xl shadow-[5px_5px_0px_#111111] sm:shadow-[8px_8px_0px_#111111] overflow-hidden">
               {/* Top Dossier Header Bar with Spinning Engineer Seal */}
               <div className="bg-[#E2E6EE] border-b-[3px] border-[#111111] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono-code text-xs font-bold">
@@ -460,10 +435,10 @@ export default function AboutSection({
                 </p>
               </div>
 
-              {/* 4-Cell Architectural Telemetry Strip (Not separate floating cards!) */}
+              {/* 4-Cell Technical KPI Telemetry Strip */}
               <div className="border-y-[3px] border-[#111111] bg-[#EEF2F7] grid grid-cols-2 sm:grid-cols-4 divide-x-2 divide-y-2 sm:divide-y-0 divide-[#111111]">
                 <div className="p-4">
-                  <div className="font-pixel text-[10px] font-bold text-[#1246B5]">
+                  <div className="font-mono-code text-[11px] font-bold text-[#1246B5]">
                     SHIPPED WORK
                   </div>
                   <div className="mt-1 font-heading text-xl sm:text-2xl font-extrabold text-[#111111]">
@@ -475,7 +450,7 @@ export default function AboutSection({
                 </div>
 
                 <div className="p-4">
-                  <div className="font-pixel text-[10px] font-bold text-[#1246B5]">
+                  <div className="font-mono-code text-[11px] font-bold text-[#1246B5]">
                     LIGHTHOUSE SEO
                   </div>
                   <div className="mt-1 font-heading text-xl sm:text-2xl font-extrabold text-[#111111]">
@@ -487,7 +462,19 @@ export default function AboutSection({
                 </div>
 
                 <div className="p-4">
-                  <div className="font-pixel text-[10px] font-bold text-[#1246B5]">
+                  <div className="font-mono-code text-[11px] font-bold text-[#1246B5]">
+                    AI DETECTION
+                  </div>
+                  <div className="mt-1 font-heading text-xl sm:text-2xl font-extrabold text-[#111111]">
+                    <OdometerValue value="99.56%" />
+                  </div>
+                  <div className="font-mono-code text-[11px] text-[#111111]/80">
+                    EfficientNet-B0 Test
+                  </div>
+                </div>
+
+                <div className="p-4">
+                  <div className="font-mono-code text-[11px] font-bold text-[#1246B5]">
                     IPB D4 GPA
                   </div>
                   <div className="mt-1 font-heading text-xl sm:text-2xl font-extrabold text-[#111111]">
@@ -497,63 +484,36 @@ export default function AboutSection({
                     BSI Inspirasi Awardee
                   </div>
                 </div>
-
-                <div className="p-4">
-                  <div className="font-pixel text-[10px] font-bold text-[#1246B5]">
-                    CREDENTIALS
-                  </div>
-                  <div className="mt-1 font-heading text-xl sm:text-2xl font-extrabold text-[#111111]">
-                    <OdometerValue value="BNSP & 570" />
-                  </div>
-                  <div className="font-mono-code text-[11px] text-[#111111]/80">
-                    Web Cert &amp; TOEIC
-                  </div>
-                </div>
               </div>
 
-              {/* 2-Column Open Directory Ledger: Experience & Academic Track | Core Stack */}
-              <div className="grid grid-cols-1 md:grid-cols-2 divide-y-[3px] md:divide-y-0 md:divide-x-[3px] divide-[#111111]">
-                {/* Left Directory Column */}
-                <div className="p-5 sm:p-6 space-y-4">
-                  <div className="flex items-center justify-between border-b-2 border-[#111111] pb-2">
-                    <h3 className="font-script text-3xl font-bold text-[#111111] leading-none">
-                      Recent Roles &amp; Track
-                    </h3>
-                    <span className="font-pixel text-[9px] px-2 py-0.5 bg-[#1FD655] border border-[#111111]">
-                      CV LOG
-                    </span>
-                  </div>
+              {/* Clean Recruiter Action Strip */}
+              <div className="p-5 sm:p-6 bg-[#E2E6EE] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <a
+                  href="#projects"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    soundEngine.playUiTick();
+                    onNavigate('projects');
+                  }}
+                  className="brutalist-btn inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[46px] bg-[#FFD026] text-[#111111] border-[2.5px] border-[#111111] rounded-xl font-mono-code text-xs sm:text-sm font-bold uppercase"
+                >
+                  <IconVhsTape className="w-4 h-4 shrink-0" />
+                  <span>EXPLORE 6 SHIPPED PROJECTS</span>
+                </a>
 
-                  <ul className="divide-y-2 divide-[#111111]/15">
-                    {experience.slice(0, 3).map((item) => (
-                      <li key={item.id} className="py-2.5 first:pt-0">
-                        <div className="flex items-center justify-between gap-2 font-mono-code text-[11px] font-bold text-[#1246B5]">
-                          <span>{item.period}</span>
-                          <span>{item.location}</span>
-                        </div>
-                        <div className="font-heading text-sm font-extrabold text-[#111111]">
-                          {item.role}
-                        </div>
-                        <div className="font-mono-code text-xs text-[#111111]/80">
-                          {item.organization}
-                        </div>
-                      </li>
-                    ))}
-                    {education.slice(0, 1).map((edu) => (
-                      <li key={edu.id} className="py-2.5">
-                        <div className="font-mono-code text-[11px] font-bold text-[#FF4D38]">
-                          {edu.period}
-                        </div>
-                        <div className="font-heading text-sm font-extrabold text-[#111111]">
-                          {edu.degree}
-                        </div>
-                        <div className="font-mono-code text-xs text-[#111111]/80">
-                          {edu.institution}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {profile.cvUrl && (
+                    <a
+                      href={profile.cvUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => soundEngine.playUiTick()}
+                      className="brutalist-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[46px] bg-[#FFFFFF] text-[#111111] border-[2.5px] border-[#111111] rounded-xl font-mono-code text-xs font-bold uppercase"
+                    >
+                      <IconDocument className="w-4 h-4 shrink-0" />
+                      <span>OPEN CV</span>
+                    </a>
+                  )}
                   <a
                     href="#experience"
                     onClick={(e) => {
@@ -561,65 +521,9 @@ export default function AboutSection({
                       soundEngine.playUiTick();
                       onNavigate('experience');
                     }}
-                    className="brutalist-btn inline-flex items-center justify-center w-full min-h-[44px] px-4 py-2 bg-[#FFD026] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
+                    className="brutalist-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[46px] bg-[#EEF2F7] text-[#111111] border-[2.5px] border-[#111111] rounded-xl font-mono-code text-xs font-bold uppercase"
                   >
-                    OPEN DETECTIVE TIMELINE BOARD
-                  </a>
-                </div>
-
-                {/* Right Directory Column */}
-                <div className="p-5 sm:p-6 space-y-4 bg-[#EEF2F7]">
-                  <div className="flex items-center justify-between border-b-2 border-[#111111] pb-2">
-                    <h3 className="font-script text-3xl font-bold text-[#111111] leading-none">
-                      Engineering Stack
-                    </h3>
-                    <span className="font-pixel text-[9px] px-2 py-0.5 bg-[#19B5FE] border border-[#111111]">
-                      CORE
-                    </span>
-                  </div>
-
-                  <div className="space-y-3">
-                    {skills.stack.slice(0, 4).map((item) => (
-                      <div key={item.name} className="space-y-1">
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-heading font-extrabold text-[#111111] truncate">
-                            {item.name}
-                          </span>
-                          <span className="font-mono-code text-[10px] font-bold px-1.5 py-0.5 bg-[#FFFFFF] border border-[#111111] shrink-0">
-                            {item.code}
-                          </span>
-                        </div>
-                        <div className="w-full h-3 bg-[#FFFFFF] border-2 border-[#111111] rounded-xs overflow-hidden">
-                          <div
-                            style={{ width: item.barWidth, backgroundColor: item.color }}
-                            className="h-full border-r-2 border-[#111111]"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="pt-1 flex flex-wrap gap-1.5">
-                    {skills.stickers.slice(0, 4).map((st) => (
-                      <span
-                        key={st.id}
-                        className="px-2.5 py-1 bg-[#FFFFFF] border-2 border-[#111111] rounded-md font-mono-code text-[10px] font-bold"
-                      >
-                        {st.text}
-                      </span>
-                    ))}
-                  </div>
-
-                  <a
-                    href="#skills"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      soundEngine.playUiTick();
-                      onNavigate('skills');
-                    }}
-                    className="brutalist-btn inline-flex items-center justify-center w-full min-h-[44px] px-4 py-2 bg-[#19B5FE] text-[#111111] border-2 border-[#111111] rounded-lg font-pixel text-[10px] font-bold uppercase"
-                  >
-                    OPEN SKILLS CONTROL PANEL
+                    <span>TIMELINE BOARD</span>
                   </a>
                 </div>
               </div>
